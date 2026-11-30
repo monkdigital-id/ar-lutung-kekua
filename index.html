@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AR I Lutung dan I Kekua</title>
+<meta name="description" content="Augmented Reality untuk buku cerita I Lutung dan I Kekua (IPAS Kelas III SD)">
+<link rel="icon" href="assets/kekua.png">
+<script src="vendor/aframe-v1.5.0.min.js"></script>
+<script src="vendor/mindar-image-aframe.prod.js"></script>
+<style>
+  :root { --hijau:#3f7a2a; --krem:#fff8e7; --kuning:#ffd54a; --teks:#2e2e2e; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:#000; }
+  body { background:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; font-family:"Comic Sans MS","Comic Neue","Trebuchet MS",system-ui,sans-serif; color:var(--teks); }
+  a-scene { position:fixed; inset:0; }
+
+  /* Layar pembuka */
+  #mulai { position:fixed; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center;
+           background:linear-gradient(180deg,#bfe6ff 0%,#e9f7d8 60%,#cfe8a9 100%); }
+  #mulai h1 { margin:0; font-size:30px; color:var(--hijau); line-height:1.15; }
+  #mulai p { margin:0; font-size:17px; max-width:420px; line-height:1.45; }
+  #mulai .tokoh { display:flex; gap:6px; align-items:flex-end; justify-content:center; }
+  #mulai .tokoh img { height:86px; animation:lompat 1.6s ease-in-out infinite; }
+  #mulai .tokoh img:nth-child(2){ animation-delay:.2s } #mulai .tokoh img:nth-child(3){ animation-delay:.4s } #mulai .tokoh img:nth-child(4){ animation-delay:.6s }
+  @keyframes lompat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .tombol { border:0; border-radius:999px; padding:14px 30px; font:inherit; font-size:20px; font-weight:bold; cursor:pointer;
+            background:var(--hijau); color:#fff; box-shadow:0 4px 0 #2a5419; }
+  .tombol:active { transform:translateY(3px); box-shadow:0 1px 0 #2a5419; }
+  .kecil { font-size:13px !important; opacity:.75; }
+
+  /* Petunjuk saat memindai */
+  #petunjuk { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:10; background:rgba(255,248,231,.94); padding:10px 16px; border-radius:16px;
+              font-size:15px; text-align:center; width:min(92vw,420px); box-shadow:0 2px 8px rgba(0,0,0,.25); display:none; }
+
+  /* Kartu cerita */
+  #kartu { position:fixed; left:50%; bottom:12px; transform:translate(-50%,140%); z-index:10; width:min(94vw,480px); background:var(--krem);
+           border-radius:20px; padding:14px 16px 16px; box-shadow:0 4px 16px rgba(0,0,0,.35); transition:transform .45s cubic-bezier(.2,1.4,.4,1); }
+  #kartu.tampil { transform:translate(-50%,0); }
+  #kartu h2 { margin:0 0 8px; font-size:19px; color:var(--hijau); }
+  #kartu .aksi { display:flex; gap:8px; flex-wrap:wrap; }
+  #kartu .aksi button { flex:1 1 30%; border:0; border-radius:14px; padding:11px 6px; font:inherit; font-size:15px; font-weight:bold; cursor:pointer; }
+  #bDengar { background:var(--hijau); color:#fff; } #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; }
+  #isi { margin-top:10px; max-height:32vh; overflow:auto; font-size:16px; line-height:1.5; display:none; white-space:pre-line; }
+  #tanya { margin-top:10px; padding:10px 12px; border-radius:12px; background:#fff3c4; font-size:17px; font-weight:bold; display:none; }
+  @media (orientation:landscape) and (max-height:520px) {
+    #kartu { left:auto; right:10px; bottom:10px; width:min(46vw,330px); padding:10px 12px 12px; transform:translateY(150%); }
+    #kartu.tampil { transform:translateY(0); }
+    #kartu h2 { font-size:16px; } #kartu .aksi button { font-size:13px; padding:9px 4px; }
+    #isi { max-height:45vh; font-size:14px; }
+  }
+  #catatan { margin-top:8px; font-size:12px; opacity:.7; display:none; }
+</style>
+</head>
+<body>
+
+<div id="mulai">
+  <div class="tokoh">
+    <img src="assets/kekua.png" alt="I Kekua"><img src="assets/lutung.png" alt="I Lutung"><img src="assets/jalak.png" alt="Ni Jalak"><img src="assets/kakek.png" alt="I Kaki Perodong">
+  </div>
+  <h1>I Lutung dan I Kekua</h1>
+  <p>Buka bukumu pada halaman bertanda <b>“Pindai Aku!”</b>, lalu arahkan kamera ke gambar halaman itu.</p>
+  <button class="tombol" id="bMulai">▶ Mulai</button>
+  <p class="kecil">Pegang HP <b>mendatar</b> agar seluruh halaman terlihat. Izinkan akses kamera bila diminta, dan gunakan tempat yang terang.</p>
+</div>
+
+<div id="petunjuk">📖 Arahkan kamera ke seluruh halaman bertanda “Pindai Aku!”. Pegang HP mendatar.</div>
+
+<div id="kartu" aria-live="polite">
+  <h2 id="judul">Halaman</h2>
+  <div class="aksi">
+    <button id="bDengar">🔊 Dengarkan</button>
+    <button id="bTanya">💭 Ayo Berpikir</button>
+    <button id="bTeks">📄 Teks</button>
+  </div>
+  <div id="tanya"></div>
+  <div id="isi"></div>
+  <div id="catatan">Suara bahasa Indonesia belum tersedia di HP ini. Bacalah teksnya bersama guru atau teman.</div>
+</div>
+
+<a-scene id="adegan"
+  mindar-image="imageTargetSrc: assets/targets.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiLoading: yes; filterMinCF: 0.0001; filterBeta: 0.001"
+  color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true"
+  vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
+  cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .bisa-ketuk">
+  <a-assets>
+    <img id="img-kekua" src="assets/kekua.png" crossorigin="anonymous">
+    <img id="img-lutung" src="assets/lutung.png" crossorigin="anonymous">
+    <img id="img-jalak" src="assets/jalak.png" crossorigin="anonymous">
+    <img id="img-kakek" src="assets/kakek.png" crossorigin="anonymous">
+  </a-assets>
+  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+  <a-entity id="target-root"></a-entity>
+</a-scene>
+
+<script>
+// ===== Isi cerita per halaman (urutan = urutan target di assets/targets.mind) =====
+const TOKOH = {
+  kekua:  { img:'#img-kekua',  rasio:530/600, nama:'I Kekua',  sapa:'Halo! Aku I Kekua, si kura-kura.' },
+  lutung: { img:'#img-lutung', rasio:600/482, nama:'I Lutung', sapa:'Hai! Aku I Lutung, si monyet.' },
+  jalak:  { img:'#img-jalak',  rasio:600/556, nama:'Ni Jalak', sapa:'Halo! Aku Ni Jalak, burung jalak Bali.' },
+  kakek:  { img:'#img-kakek',  rasio:600/438, nama:'I Kaki Perodong', sapa:'Salam, anak-anak. Aku I Kaki Perodong, pemilik kebun pisang.' }
+};
+
+// x: posisi kiri-kanan di halaman (-0.5 s.d. 0.5), y: atas-bawah, s: tinggi tokoh
+const HALAMAN = [
+  { hlm:'3', judul:'Halaman 3 · Dua Sahabat',
+    tokoh:[{id:'kekua',x:-0.17,y:-0.12,s:0.30},{id:'lutung',x:0.18,y:-0.10,s:0.32}],
+    teks:'Pada suatu hari, di sebuah desa di Pulau Bali, hiduplah seekor kura-kura bernama I Kekua. Ia bersahabat baik dengan seekor monyet bernama I Lutung. Meskipun berbeda, keduanya senang bermain, bercanda, dan menghabiskan waktu bersama di tepi sungai.',
+    tanya:'Siapa sahabat baikmu? Apa yang senang kalian lakukan bersama?' },
+  { hlm:'5', judul:'Halaman 5 · Kupu-kupu dan Bunga',
+    tokoh:[{id:'kekua',x:0,y:-0.12,s:0.34}],
+    teks:'I Kekua berteduh saat hujan deras. Ketika hujan mereda, ia melihat kupu-kupu hinggap pada bunga sepatu yang basah.\nKupu-kupu mengisap nektar bunga. Serbuk sari yang menempel pada tubuhnya akan terbawa ke bunga lain.\n“Kupu-kupu mendapat makanan, sedangkan bunga terbantu dalam penyerbukan. Keduanya sama-sama diuntungkan!” kata I Kekua kagum.\nHubungan yang saling menguntungkan ini disebut simbiosis mutualisme.',
+    tanya:'Seperti kupu-kupu dan bunga, bagaimana kamu dan temanmu bisa saling membantu?' },
+  { hlm:'8–9', judul:'Halaman 8–9 · Bertemu Ni Jalak',
+    tokoh:[{id:'kekua',x:-0.24,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.30},{id:'lutung',x:0.26,y:-0.12,s:0.28}],
+    teks:'Setelah menyeberangi sungai, I Kekua dan I Lutung beristirahat di bawah pohon rindang. Di pohon itu tinggal Ni Jalak, seekor burung jalak Bali yang cerdas dan bijaksana.\n“Halo! Aku Ni Jalak. Kalian mau ke mana?” sapanya ramah.\n“Kami hendak ke kebun pisang,” jawab I Kekua.\nI Kekua melihat anggrek menempel pada batang pohon. “Apakah anggrek itu mengganggu pohon?” tanyanya.\n“Tidak, Kekua. Anggrek mendapat tempat hidup, sedangkan pohon tidak dirugikan,” jelas Ni Jalak. Hubungan ini disebut simbiosis komensalisme.\n“Kebun itu milik I Kaki Perodong. Kita harus minta izin dulu sebelum mengambil pisangnya,” kata Ni Jalak.\n“Setuju!” jawab I Kekua dan I Lutung bersamaan.',
+    tanya:'Mengapa kita harus minta izin sebelum mengambil milik orang lain?' },
+  { hlm:'11', judul:'Halaman 11 · I Kekua Sedih',
+    tokoh:[{id:'kekua',x:-0.16,y:-0.14,s:0.28},{id:'lutung',x:0.2,y:-0.08,s:0.32}],
+    teks:'I Kekua menunduk. Matanya berkaca-kaca.\n“Aku sudah membawamu menyeberangi sungai yang deras. Kamu berjanji membagi pisang, tetapi aku tidak mendapat bagian,” katanya lirih.\nI Lutung malah tertawa. I Kekua merasa sedih dan kecewa.',
+    tanya:'Apa yang dirasakan I Kekua? Mengapa ia merasa begitu?' },
+  { hlm:'13', judul:'Halaman 13 · Saling Menolong',
+    tokoh:[{id:'kekua',x:-0.27,y:-0.14,s:0.26},{id:'lutung',x:-0.02,y:-0.12,s:0.26},{id:'kakek',x:0.25,y:-0.08,s:0.36}],
+    teks:'I Lutung meringis dan gemetar menahan sakit.\n“Kakimu sakit sekali, ya?” tanya I Kekua khawatir. I Lutung mengangguk.\nWalau masih kecewa, I Kekua mendekat. “Jangan takut. Aku menemanimu.”\nI Lutung menunduk. “Kakek, aku memakan pisangmu tanpa izin. Maafkan aku,” katanya.\n“Kakek, tolong bantu sahabatku!” pinta I Kekua.\nI Kaki Perodong segera menolong I Lutung.',
+    tanya:'Mengapa I Kekua tetap mau menolong?' },
+  { hlm:'14', judul:'Halaman 14 · Benalu di Pohon',
+    tokoh:[{id:'kekua',x:-0.22,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.28},{id:'lutung',x:0.25,y:-0.12,s:0.28}],
+    teks:'Tiba-tiba, Ni Jalak melihat dahan pohon yang mulai layu.\n“Lihat! Ada benalu yang menempel pada pohon itu!” serunya.\n“Benalu mengambil air dan zat hara dari pohon. Benalu diuntungkan, tetapi pohonnya dirugikan. Inilah simbiosis parasitisme,” jelas Ni Jalak.\n“Wah, kasihan pohonnya!” kata I Kekua.\nNi Jalak mengangguk. “Begitu juga dalam persahabatan. Jangan sampai kita mencari keuntungan sendiri hingga merugikan teman.”\nI Lutung terdiam. Ia teringat perbuatannya kepada I Kekua.',
+    tanya:'Apa tindakan I Lutung untuk memperbaiki kesalahannya?' },
+  { hlm:'15', judul:'Halaman 15 · Saling Memaafkan',
+    tokoh:[{id:'lutung',x:-0.08,y:-0.1,s:0.3},{id:'kekua',x:0.12,y:-0.14,s:0.27}],
+    teks:'I Lutung menatap sahabatnya dan ingin mendengar perasaannya.\n“Kekua, apa yang kamu rasakan tadi?” tanya I Lutung lembut. Ia mendengarkan tanpa menyela.\n“Aku sedih karena kamu melupakan janji kita,” jawab I Kekua.\n“Sekarang aku mengerti. Kamu kecewa karena aku tidak berbagi. Maafkan aku,” kata I Lutung.\n“Aku memaafkanmu. Mari kita saling menjaga kepercayaan,” jawab I Kekua.\nMereka pun berpelukan.',
+    tanya:'Bagaimana I Lutung menunjukkan bahwa ia sungguh menyesal?' },
+  { hlm:'17', judul:'Halaman 17 · Berbagi dengan Adil',
+    tokoh:[{id:'kekua',x:-0.25,y:-0.14,s:0.25},{id:'lutung',x:0,y:-0.12,s:0.27},{id:'jalak',x:0.25,y:-0.08,s:0.27}],
+    teks:'Kali ini I Lutung membagi pisang dengan adil.\n“Satu untukmu, satu untukku,” katanya. Ia juga memberikan satu pisang kepada Ni Jalak.\nArus sungai semakin tenang. I Kekua kembali membawa I Lutung pulang menyeberangi sungai.\nKini mereka saling menolong dan menghargai, seperti sahabat yang menjaga janji.',
+    tanya:'Bagaimana caramu berbagi dengan adil?' }
+];
+
+// ===== Komponen tokoh: muncul seperti buku pop-up, bergoyang, melompat saat diketuk =====
+AFRAME.registerComponent('tokoh-popup', {
+  schema: { delay: {default: 0} },
+  init() {
+    this.el.addEventListener('click', () => {
+      const p = this.el.querySelector('.badan');
+      p.setAttribute('animation__lompat', { property:'position', from:`0 ${p.dataset.h/2} 0`, to:`0 ${p.dataset.h/2 + 0.08} 0`, dur:180, dir:'alternate', loop:2, easing:'easeOutQuad' });
+      bunyi(660); bicara(TOKOH[this.el.dataset.tokoh].sapa);
+    });
+  },
+  muncul() {
+    const el = this.el;
+    el.removeAttribute('animation__naik'); el.removeAttribute('animation__besar');
+    el.setAttribute('rotation', '0 0 0'); el.setAttribute('scale', '0.01 0.01 0.01');
+    el.setAttribute('animation__naik',  { property:'rotation', to:'60 0 0', dur:700, delay:this.data.delay, easing:'easeOutBack' });
+    el.setAttribute('animation__besar', { property:'scale', to:'1 1 1', dur:600, delay:this.data.delay, easing:'easeOutBack' });
+    setTimeout(() => bunyi(520 + Math.random()*200), this.data.delay);
+  }
+});
+
+const root = document.getElementById('target-root');
+HALAMAN.forEach((hal, i) => {
+  const t = document.createElement('a-entity');
+  t.setAttribute('mindar-image-target', `targetIndex: ${i}`);
+  hal.tokoh.forEach((tk, j) => {
+    const d = TOKOH[tk.id], h = tk.s * 0.75, w = h / d.rasio, x = tk.x * 0.85;
+    // bayangan di atas kertas
+    const bay = document.createElement('a-circle');
+    bay.setAttribute('position', `${x} ${tk.y + 0.05} 0.002`);
+    bay.setAttribute('radius', w*0.42); bay.setAttribute('scale', '1 0.35 1');
+    bay.setAttribute('material', 'color:#000; opacity:0.22; transparent:true; shader:flat');
+    t.appendChild(bay);
+    // engsel tokoh (berputar dari tepi bawah, seperti buku pop-up)
+    const eng = document.createElement('a-entity');
+    eng.setAttribute('position', `${x} ${tk.y + 0.05} 0.004`);
+    eng.setAttribute('tokoh-popup', `delay: ${j*250}`);
+    eng.dataset.tokoh = tk.id;
+    eng.classList.add('bisa-ketuk');
+    const badan = document.createElement('a-plane');
+    badan.classList.add('badan');
+    badan.dataset.h = h;
+    badan.setAttribute('src', d.img); badan.setAttribute('width', w); badan.setAttribute('height', h);
+    badan.setAttribute('position', `0 ${h/2} 0`);
+    badan.setAttribute('material', 'transparent:true; alphaTest:0.4; side:double; shader:flat');
+    badan.setAttribute('animation__goyang', { property:'rotation', from:'0 0 -3', to:'0 0 3', dur:1400 + j*200, dir:'alternate', loop:true, easing:'easeInOutSine' });
+    eng.appendChild(badan);
+    t.appendChild(eng);
+  });
+  t.addEventListener('targetFound', () => {
+    t.querySelectorAll('[tokoh-popup]').forEach(e => e.components['tokoh-popup'].muncul());
+    tampilkan(i);
+  });
+  t.addEventListener('targetLost', () => { document.getElementById('petunjuk').style.display = 'block'; });
+  root.appendChild(t);
+});
+
+// ===== Suara: efek "pop" & narasi (Web Speech API, bahasa Indonesia) =====
+let audioCtx;
+function bunyi(f) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f, audioCtx.currentTime); o.frequency.exponentialRampToValueAtTime(f*1.8, audioCtx.currentTime+0.12);
+    g.gain.setValueAtTime(0.18, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.2);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.22);
+  } catch(e) {}
+}
+let suaraID = null;
+function cariSuara() {
+  const v = speechSynthesis.getVoices();
+  suaraID = v.find(x => /^id/i.test(x.lang) && /google/i.test(x.name)) || v.find(x => /^id/i.test(x.lang)) || null;
+}
+if ('speechSynthesis' in window) { cariSuara(); speechSynthesis.onvoiceschanged = cariSuara; }
+function bicara(teks) {
+  if (!('speechSynthesis' in window)) { document.getElementById('catatan').style.display = 'block'; return; }
+  speechSynthesis.cancel();
+  if (!suaraID) cariSuara();
+  if (!suaraID) document.getElementById('catatan').style.display = 'block';
+  const u = new SpeechSynthesisUtterance(teks.replace(/\n/g, ' '));
+  u.lang = 'id-ID'; if (suaraID) u.voice = suaraID; u.rate = 0.88; u.pitch = 1.1;
+  speechSynthesis.speak(u);
+}
+
+// ===== Kartu cerita =====
+let aktif = -1;
+function tampilkan(i) {
+  document.getElementById('petunjuk').style.display = 'none';
+  if (i === aktif) return;
+  aktif = i;
+  const h = HALAMAN[i];
+  document.getElementById('judul').textContent = h.judul;
+  document.getElementById('isi').textContent = h.teks;
+  document.getElementById('tanya').textContent = '💭 ' + h.tanya;
+  ['isi','tanya'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('kartu').classList.add('tampil');
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+}
+document.getElementById('bDengar').onclick = () => { if (aktif >= 0) bicara(HALAMAN[aktif].teks); };
+document.getElementById('bTanya').onclick = () => {
+  if (aktif < 0) return;
+  const el = document.getElementById('tanya'); el.style.display = 'block'; bicara('Ayo berpikir. ' + HALAMAN[aktif].tanya);
+};
+document.getElementById('bTeks').onclick = () => {
+  const el = document.getElementById('isi'); el.style.display = el.style.display === 'block' ? 'none' : 'block';
+};
+
+// ===== Mulai =====
+document.getElementById('bMulai').onclick = async () => {
+  bunyi(600);
+  if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(''); speechSynthesis.speak(u); } // membuka izin suara di iOS
+  document.getElementById('mulai').style.display = 'none';
+  document.getElementById('petunjuk').style.display = 'block';
+  const scene = document.getElementById('adegan');
+  const go = () => scene.systems['mindar-image-system'].start();
+  scene.hasLoaded ? go() : scene.addEventListener('loaded', go);
+};
+</script>
+</body>
+</html>
