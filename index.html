@@ -34,14 +34,18 @@
   #petunjuk { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:10; background:rgba(255,248,231,.94); padding:10px 16px; border-radius:16px;
               font-size:15px; text-align:center; width:min(92vw,420px); box-shadow:0 2px 8px rgba(0,0,0,.25); display:none; }
 
+  #sapaan { position:fixed; top:14px; left:50%; transform:translateX(-50%) scale(.6); opacity:0; z-index:11; background:#fff; padding:10px 16px;
+             border-radius:18px; font-size:17px; font-weight:bold; text-align:center; width:max-content; max-width:88vw; box-shadow:0 3px 10px rgba(0,0,0,.3);
+             transition:all .25s ease; pointer-events:none; }
+  #sapaan.tampil { opacity:1; transform:translateX(-50%) scale(1); }
   /* Kartu cerita */
   #kartu { position:fixed; left:50%; bottom:12px; transform:translate(-50%,140%); z-index:10; width:min(94vw,480px); background:var(--krem);
            border-radius:20px; padding:14px 16px 16px; box-shadow:0 4px 16px rgba(0,0,0,.35); transition:transform .45s cubic-bezier(.2,1.4,.4,1); }
   #kartu.tampil { transform:translate(-50%,0); }
   #kartu h2 { margin:0 0 8px; font-size:19px; color:var(--hijau); }
   #kartu .aksi { display:flex; gap:8px; flex-wrap:wrap; }
-  #kartu .aksi button { flex:1 1 30%; border:0; border-radius:14px; padding:11px 6px; font:inherit; font-size:15px; font-weight:bold; cursor:pointer; }
-  #bDengar { background:var(--hijau); color:#fff; } #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; }
+  #kartu .aksi button { flex:1 1 45%; border:0; border-radius:14px; padding:11px 6px; font:inherit; font-size:15px; font-weight:bold; cursor:pointer; }
+  #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; }
   #isi { margin-top:10px; max-height:32vh; overflow:auto; font-size:16px; line-height:1.5; display:none; white-space:pre-line; }
   #tanya { margin-top:10px; padding:10px 12px; border-radius:12px; background:#fff3c4; font-size:17px; font-weight:bold; display:none; }
   @media (orientation:landscape) and (max-height:520px) {
@@ -50,7 +54,6 @@
     #kartu h2 { font-size:16px; } #kartu .aksi button { font-size:13px; padding:9px 4px; }
     #isi { max-height:45vh; font-size:14px; }
   }
-  #catatan { margin-top:8px; font-size:12px; opacity:.7; display:none; }
 </style>
 </head>
 <body>
@@ -65,18 +68,17 @@
   <p class="kecil">Pegang HP <b>mendatar</b> agar seluruh halaman terlihat. Izinkan akses kamera bila diminta, dan gunakan tempat yang terang.</p>
 </div>
 
+<div id="sapaan"></div>
 <div id="petunjuk">📖 Arahkan kamera ke seluruh halaman bertanda “Pindai Aku!”. Pegang HP mendatar.</div>
 
 <div id="kartu" aria-live="polite">
   <h2 id="judul">Halaman</h2>
   <div class="aksi">
-    <button id="bDengar">🔊 Dengarkan</button>
     <button id="bTanya">💭 Ayo Berpikir</button>
     <button id="bTeks">📄 Teks</button>
   </div>
   <div id="tanya"></div>
   <div id="isi"></div>
-  <div id="catatan">Suara bahasa Indonesia belum tersedia di HP ini. Bacalah teksnya bersama guru atau teman.</div>
 </div>
 
 <a-scene id="adegan"
@@ -146,7 +148,7 @@ AFRAME.registerComponent('tokoh-popup', {
     this.el.addEventListener('click', () => {
       const p = this.el.querySelector('.badan');
       p.setAttribute('animation__lompat', { property:'position', from:`0 ${p.dataset.h/2} 0`, to:`0 ${p.dataset.h/2 + 0.08} 0`, dur:180, dir:'alternate', loop:2, easing:'easeOutQuad' });
-      bunyi(660); bicara(TOKOH[this.el.dataset.tokoh].sapa);
+      bunyi(660); sapa(TOKOH[this.el.dataset.tokoh].sapa);
     });
   },
   muncul() {
@@ -195,7 +197,7 @@ HALAMAN.forEach((hal, i) => {
   root.appendChild(t);
 });
 
-// ===== Suara: efek "pop" & narasi (Web Speech API, bahasa Indonesia) =====
+// ===== Efek bunyi "pop" singkat saat tokoh muncul =====
 let audioCtx;
 function bunyi(f) {
   try {
@@ -206,20 +208,12 @@ function bunyi(f) {
     o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+0.22);
   } catch(e) {}
 }
-let suaraID = null;
-function cariSuara() {
-  const v = speechSynthesis.getVoices();
-  suaraID = v.find(x => /^id/i.test(x.lang) && /google/i.test(x.name)) || v.find(x => /^id/i.test(x.lang)) || null;
-}
-if ('speechSynthesis' in window) { cariSuara(); speechSynthesis.onvoiceschanged = cariSuara; }
-function bicara(teks) {
-  if (!('speechSynthesis' in window)) { document.getElementById('catatan').style.display = 'block'; return; }
-  speechSynthesis.cancel();
-  if (!suaraID) cariSuara();
-  if (!suaraID) document.getElementById('catatan').style.display = 'block';
-  const u = new SpeechSynthesisUtterance(teks.replace(/\n/g, ' '));
-  u.lang = 'id-ID'; if (suaraID) u.voice = suaraID; u.rate = 0.88; u.pitch = 1.1;
-  speechSynthesis.speak(u);
+// ===== Balon sapaan saat tokoh diketuk =====
+let tSapa;
+function sapa(teks) {
+  const el = document.getElementById('sapaan');
+  el.textContent = '💬 ' + teks; el.classList.add('tampil');
+  clearTimeout(tSapa); tSapa = setTimeout(() => el.classList.remove('tampil'), 2800);
 }
 
 // ===== Kartu cerita =====
@@ -234,12 +228,10 @@ function tampilkan(i) {
   document.getElementById('tanya').textContent = '💭 ' + h.tanya;
   ['isi','tanya'].forEach(id => document.getElementById(id).style.display = 'none');
   document.getElementById('kartu').classList.add('tampil');
-  if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
-document.getElementById('bDengar').onclick = () => { if (aktif >= 0) bicara(HALAMAN[aktif].teks); };
 document.getElementById('bTanya').onclick = () => {
   if (aktif < 0) return;
-  const el = document.getElementById('tanya'); el.style.display = 'block'; bicara('Ayo berpikir. ' + HALAMAN[aktif].tanya);
+  const el = document.getElementById('tanya'); el.style.display = el.style.display === 'block' ? 'none' : 'block';
 };
 document.getElementById('bTeks').onclick = () => {
   const el = document.getElementById('isi'); el.style.display = el.style.display === 'block' ? 'none' : 'block';
@@ -248,7 +240,6 @@ document.getElementById('bTeks').onclick = () => {
 // ===== Mulai =====
 document.getElementById('bMulai').onclick = async () => {
   bunyi(600);
-  if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(''); speechSynthesis.speak(u); } // membuka izin suara di iOS
   document.getElementById('mulai').style.display = 'none';
   document.getElementById('petunjuk').style.display = 'block';
   const scene = document.getElementById('adegan');
