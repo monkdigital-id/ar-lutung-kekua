@@ -8,6 +8,10 @@
 <link rel="icon" href="assets/kekua.png">
 <script src="vendor/aframe-v1.5.0.min.js"></script>
 <script src="vendor/mindar-image-aframe.prod.js"></script>
+<script src="fitur.js"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#3f7a2a">
+<link rel="apple-touch-icon" href="assets/ikon-192.png">
 <style>
   :root { --hijau:#3f7a2a; --krem:#fff8e7; --kuning:#ffd54a; --teks:#2e2e2e; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -43,9 +47,9 @@
            border-radius:20px; padding:14px 16px 16px; box-shadow:0 4px 16px rgba(0,0,0,.35); transition:transform .45s cubic-bezier(.2,1.4,.4,1); }
   #kartu.tampil { transform:translate(-50%,0); }
   #kartu h2 { margin:0 0 8px; font-size:19px; color:var(--hijau); }
-  #kartu .aksi { display:flex; gap:8px; flex-wrap:wrap; }
+  #kartu .aksi { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   #kartu .aksi button { flex:1 1 30%; border:0; border-radius:14px; padding:11px 6px; font:inherit; font-size:15px; font-weight:bold; cursor:pointer; }
-  #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; } #bLihat { background:#d9f2c8; }
+  #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; } #bLihat { background:#d9f2c8; } #bKuis { background:#ffd9e6; } #bDengar { background:#ffe3c2; grid-column:1 / -1; }
   #kartu h2 { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
   #kartu h2::after { content:'▾'; font-size:16px; opacity:.6; }
   #kartu.ringkas h2 { margin:0; } #kartu.ringkas h2::after { content:'▴'; }
@@ -65,6 +69,35 @@
   #lihat .nav span { font-size:15px; min-width:48px; text-align:center; }
   #lihatTutup { position:absolute; top:12px; right:12px; }
   #putar { display:none; }
+  /* Tebak perasaan & foto */
+  .panel { position:fixed; inset:0; z-index:26; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,.55); }
+  .panel.tampil { display:flex; }
+  .panel .kotak { position:relative; background:var(--krem); border-radius:22px; padding:16px; width:min(94vw,460px); max-height:94vh; overflow:auto;
+                  display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center; }
+  .panel .tutup { position:absolute; top:8px; right:8px; border:0; background:#fff; border-radius:999px; width:40px; height:40px; font-size:18px; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  #kuisImg { max-height:30vh; max-width:70%; object-fit:contain; }
+  #kuisTanya { font-size:20px; font-weight:bold; color:var(--hijau); margin:0; }
+  #kuisOpsi { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; width:100%; }
+  #kuisOpsi button { border:0; border-radius:16px; padding:10px 4px; background:#fff; font:inherit; font-size:14px; font-weight:bold; box-shadow:0 3px 0 #d8cfb5; cursor:pointer; }
+  #kuisOpsi button span { display:block; font-size:38px; line-height:1.2; }
+  #kuisOpsi button.benar { background:#c9f0b4; } #kuisOpsi button.salah { opacity:.45; }
+  #kuisHasil { font-size:16px; min-height:1.4em; } #kuisHasil.benar { color:#2a6b17; font-weight:bold; } #kuisHasil.salah { color:#a0522d; }
+  #fotoImg { max-width:100%; max-height:60vh; border-radius:12px; }
+  #foto .aksi { display:flex; gap:8px; } #foto .aksi a, #foto .aksi button { text-decoration:none; font-size:16px; padding:11px 18px; }
+  #bFoto { position:fixed; top:12px; left:12px; z-index:12; border:0; border-radius:999px; width:48px; height:48px; font-size:22px; background:rgba(255,248,231,.95);
+           box-shadow:0 2px 8px rgba(0,0,0,.3); display:none; cursor:pointer; }
+  #kilat { position:fixed; inset:0; z-index:40; background:#fff; opacity:0; pointer-events:none; }
+  #kilat.nyala { animation:kilat .45s ease-out; } @keyframes kilat { from { opacity:.9 } to { opacity:0 } }
+  /* Layar memuat */
+  #muat { position:fixed; inset:0; z-index:22; display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center;
+          background:linear-gradient(180deg,#bfe6ff 0%,#e9f7d8 70%); font-size:18px; }
+  #muat.tampil { display:flex; }
+  #muat img { height:90px; animation:lompat 1.2s ease-in-out infinite; }
+  #muatBar { width:min(70vw,300px); height:14px; border-radius:99px; background:#fff; overflow:hidden; box-shadow:inset 0 1px 3px rgba(0,0,0,.2); }
+  #muatIsi { height:100%; width:8%; background:var(--hijau); border-radius:99px; transition:width .2s; }
+  #muat.galat #muatBar, #muat.galat img { display:none; }
+  #offlineKet { min-height:1.2em; }
+  .tautan { color:var(--hijau); font-weight:bold; }
   @media (orientation:portrait) { #putar { display:block; margin-top:6px; font-weight:bold; color:#b35400; } }
   @media (orientation:landscape) and (max-height:520px) { #lihat img { max-height:62vh; max-width:60vw; } #lihat { gap:6px; } #lihat .kata { font-size:15px; } #lihat .nama { font-size:19px; } }
   #isi { margin-top:10px; max-height:32vh; overflow:auto; font-size:16px; line-height:1.5; display:none; white-space:pre-line; }
@@ -98,10 +131,20 @@
   <button class="tombol" id="bMulai">▶ Mulai</button>
   <div id="pilihAwal"><div class="daftar" id="daftarAwal"></div></div>
   <p>Setiap halaman bertanda <b>“Pindai Aku!”</b> punya QR sendiri. Pindai QR-nya, lalu arahkan kamera ke gambar halaman itu.</p>
+  <p><button class="tombol" id="bOffline" style="font-size:15px;padding:10px 18px;background:#5b8fc7;box-shadow:0 4px 0 #3c6a99">⬇️ Simpan untuk dipakai tanpa internet</button></p>
+  <p id="offlineKet" class="kecil"></p>
+  <p><a class="tautan" href="guru.html">👩‍🏫 Panduan Guru</a></p>
   <p class="kecil">Pegang HP <b>mendatar</b> agar seluruh halaman terlihat. Izinkan akses kamera bila diminta, dan gunakan tempat yang terang.</p>
 </div>
 
 <div id="sapaan"></div>
+<div id="muat"><img src="assets/kekua.png" alt=""><div id="muatTeks">Menyiapkan kamera…</div><div id="muatBar"><div id="muatIsi"></div></div></div>
+<button id="bFoto" aria-label="Ambil foto">📸</button>
+<div id="kilat"></div>
+<div id="kuis" class="panel"><div class="kotak"><button class="tutup" data-tutup="kuis" aria-label="Tutup">✕</button>
+  <img id="kuisImg" alt=""><p id="kuisTanya"></p><div id="kuisOpsi"></div><div id="kuisHasil"></div></div></div>
+<div id="foto" class="panel"><div class="kotak"><button class="tutup" data-tutup="foto" aria-label="Tutup">✕</button>
+  <img id="fotoImg" alt="Foto bersama tokoh"><div class="aksi"><a class="tombol" id="fotoSimpan">💾 Simpan</a><button class="tombol" id="fotoBagi">📤 Bagikan</button></div></div></div>
 <div id="petunjuk">📖 Arahkan kamera ke halaman ini sampai gambarnya memenuhi layar.<div id="putar">🔄 Putar HP mendatar agar tokoh tampak lebih besar.</div></div>
 
 <div id="lihat" role="dialog" aria-label="Lihat tokoh">
@@ -121,6 +164,8 @@
     <button id="bTanya">💭 Ayo Berpikir</button>
     <button id="bTeks">📄 Teks</button>
     <button id="bLihat">🔍 Lihat Tokoh</button>
+    <button id="bKuis">😊 Tebak Perasaan</button>
+    <button id="bDengar" style="display:none">🔊 Dengarkan</button>
   </div>
   <div id="tanya"></div>
   <div id="isi"></div>
@@ -237,7 +282,7 @@ if (ADA) {
 if (ADA) {
   const wadah = document.createElement('div');
   wadah.innerHTML = `<a-scene id="adegan"
-    mindar-image="imageTargetSrc: assets/targets/h${H}.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiLoading: yes; filterMinCF: 0.0001; filterBeta: 0.001"
+    mindar-image="imageTargetSrc: assets/targets/h${H}.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiLoading: no; missTolerance: 15; warmupTolerance: 3; filterMinCF: 0.0001; filterBeta: 0.001"
     color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; anisotropy: 8; maxCanvasWidth: 1920; maxCanvasHeight: 1920"
     vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
     cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .bisa-ketuk">
@@ -306,11 +351,15 @@ const root = document.getElementById('target-root');
     eng.appendChild(badan);
     t.appendChild(eng);
   });
+  if (EFEK[H]) { const ef = document.createElement('a-entity'); ef.setAttribute('efek-partikel', `jenis: ${EFEK[H]}`); t.appendChild(ef); }
+  let tHilang;
   t.addEventListener('targetFound', () => {
+    clearTimeout(tHilang); hitungKunjungan(H);
     t.querySelectorAll('[tokoh-popup]').forEach(e => e.components['tokoh-popup'].muncul());
     tampilkan(H);
   });
-  t.addEventListener('targetLost', () => { document.getElementById('petunjuk').style.display = 'block'; });
+  // petunjuk baru muncul bila halaman hilang cukup lama (tangan anak sering bergoyang)
+  t.addEventListener('targetLost', () => { tHilang = setTimeout(() => document.getElementById('petunjuk').style.display = 'block', 1500); });
   root.appendChild(t);
 });
 }
@@ -343,7 +392,7 @@ function bukaLihat(i) {
   img.style.animation = 'none'; img.offsetWidth; img.style.animation = '';
   img.src = `assets/tokoh/h${tk.g}.webp`; img.alt = d.nama;
   document.getElementById('lihatNama').textContent = d.nama;
-  document.getElementById('lihatKata').textContent = '💬 ' + d.sapa;
+  document.getElementById('lihatKata').textContent = '💬 ' + ((KATA[H] || [])[lihatI] || d.sapa);
   document.getElementById('lihatNo').textContent = `${lihatI+1} / ${daftar.length}`;
   ['lihatKiri','lihatKanan'].forEach(id => document.getElementById(id).style.visibility = daftar.length > 1 ? 'visible' : 'hidden');
   document.getElementById('lihat').classList.add('tampil');
@@ -352,6 +401,11 @@ document.getElementById('lihatTutup').onclick = () => document.getElementById('l
 document.getElementById('lihatKiri').onclick = () => { bunyi(560); bukaLihat(lihatI - 1); };
 document.getElementById('lihatKanan').onclick = () => { bunyi(620); bukaLihat(lihatI + 1); };
 document.getElementById('bLihat').onclick = () => { bunyi(600); bukaLihat(0); };
+document.getElementById('bKuis').onclick = () => { bunyi(600); bukaKuis(H); };
+document.getElementById('bFoto').onclick = ambilFoto;
+document.querySelectorAll('[data-tutup]').forEach(b => b.onclick = () => document.getElementById(b.dataset.tutup).classList.remove('tampil'));
+document.getElementById('bOffline').onclick = () => simpanOffline(document.getElementById('bOffline'), document.getElementById('offlineKet'));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // geser kiri/kanan untuk ganti tokoh
 let xAwal = null;
 document.getElementById('lihat').addEventListener('touchstart', e => xAwal = e.touches[0].clientX, {passive:true});
@@ -373,6 +427,8 @@ function tampilkan(i) {
   document.getElementById('isi').textContent = h.teks;
   document.getElementById('tanya').textContent = '💭 ' + h.tanya;
   ['isi','tanya'].forEach(id => document.getElementById(id).style.display = 'none');
+  document.getElementById('bKuis').style.display = EMOSI[i] ? '' : 'none';
+  siapkanNarasi(i, document.getElementById('bDengar'));
   const k = document.getElementById('kartu');
   if (matchMedia('(orientation:portrait)').matches) k.classList.add('ringkas'); // di HP tegak, kartu ringkas agar halaman tetap terlihat
   k.classList.add('tampil');
@@ -393,9 +449,19 @@ function mulai() {
   document.getElementById('mulai').style.display = 'none';
   document.getElementById('petunjuk').style.display = 'block';
   document.getElementById('bGanti').style.display = 'block';
-  const scene = document.getElementById('adegan');
-  const go = () => scene.systems['mindar-image-system'].start();
-  scene.hasLoaded ? go() : scene.addEventListener('loaded', go);
+  const scene = document.getElementById('adegan'), muat = document.getElementById('muat'), isi = document.getElementById('muatIsi');
+  muat.classList.add('tampil');
+  scene.addEventListener('arReady', () => { isi.style.width = '100%'; setTimeout(() => muat.classList.remove('tampil'), 250); document.getElementById('bFoto').style.display = 'block'; });
+  scene.addEventListener('arError', () => {
+    muat.classList.add('galat');
+    document.getElementById('muatTeks').innerHTML = '📷 Kamera belum bisa dibuka.<br>Izinkan akses kamera di pengaturan browser, lalu muat ulang halaman ini.';
+  });
+  // unduh data halaman dulu sambil menampilkan kemajuan, lalu nyalakan kamera
+  unduhDenganKemajuan(`assets/targets/h${H}.mind`, f => isi.style.width = Math.max(8, f * 85) + '%').then(() => {
+    document.getElementById('muatTeks').textContent = 'Menyalakan kamera…'; isi.style.width = '90%';
+    const go = () => scene.systems['mindar-image-system'].start();
+    scene.hasLoaded ? go() : scene.addEventListener('loaded', go);
+  });
 }
 document.getElementById('bMulai').onclick = mulai;
 if (ADA && prm.get('mulai') === '1') mulai();
