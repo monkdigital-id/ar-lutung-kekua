@@ -227,19 +227,19 @@ const HALAMAN = {
     teks:'“Ayo cepat menyeberang!” seru I Lutung.\n“Tunggu, arusnya deras. Kita cari bagian yang lebih tenang,” usul I Kekua.\n“Baik, aku setuju denganmu,” jawab I Lutung.\nMereka mencari tempat aman. I Lutung naik ke punggung I Kekua dan berpegangan erat. Dengan bekerja sama, mereka tiba di seberang.',
     tanya:'Saat bekerja dalam kelompok, apa yang dapat kamu lakukan agar semua teman saling membantu dan mencapai tujuan bersama?' },
   8: { judul:'Halaman 6 · Bertemu Ni Jalak',
-    tokoh:[{id:'kekua',g:'8-kekua',r:0.842,x:-0.24,y:-0.14,s:0.26},{id:'jalak',g:'8-jalak',r:1.078,x:0.02,y:-0.06,s:0.3},{id:'lutung',g:'8-lutung',r:1.242,x:0.26,y:-0.12,s:0.28}],
+    tokoh:[{id:'kekua',g:'8-kekua',r:0.843,x:-0.33,y:-0.14,s:0.27},{id:'jalak',g:'8-jalak',r:1.079,x:0.28,y:-0.2,s:0.34,pohon:1},{id:'lutung',g:'8-lutung',r:1.244,x:-0.06,y:-0.12,s:0.29}],
     teks:'Setelah menyeberangi sungai, I Kekua dan I Lutung beristirahat di bawah pohon rindang.\nDi pohon rindang itu tinggal Ni Jalak, seekor burung jalak Bali yang cerdas dan bijaksana. Ia senang berbagi pengetahuan dan membantu hewan-hewan di sekitar sungai.\n“Halo! Aku Ni Jalak. Kalian mau ke mana?” sapanya ramah.\n“Kami hendak ke kebun pisang,” jawab I Kekua.',
     tanya:'Bagaimana cara Ni Jalak menyapa teman barunya? Bagaimana caramu menyapa teman baru?' },
   '8b': { judul:'Halaman 7 · Anggrek di Pohon',
-    tokoh:[{id:'kekua',g:'8b-kekua',r:1.109,x:-0.24,y:-0.14,s:0.27},{id:'jalak',g:'8b-jalak',r:1.145,x:0.02,y:-0.06,s:0.3},{id:'lutung',g:'8b-lutung',r:1.153,x:0.26,y:-0.12,s:0.28}],
+    tokoh:[{id:'kekua',g:'8b-kekua',r:1.109,x:-0.33,y:-0.14,s:0.27,f:1},{id:'jalak',g:'8b-jalak',r:1.145,x:0.28,y:-0.2,s:0.34,pohon:1},{id:'lutung',g:'8b-lutung',r:1.154,x:-0.06,y:-0.12,s:0.29,f:1}],
     teks:'Saat berbincang, I Kekua melihat anggrek menempel pada batang pohon.\n“Kenapa ada bunga anggrek tumbuh menempel di pohon? Apakah anggrek itu mengganggu pohon?” tanyanya penasaran.\n“Tidak, Kekua. Anggrek mendapat tempat hidup, sedangkan pohon tidak dirugikan,” jelas Ni Jalak.\nHubungan ini disebut simbiosis komensalisme.',
     tanya:'Apa itu simbiosis komensalisme? Sebutkan contohnya!' },
   9: { judul:'Halaman 8 · Minta Izin Dulu',
-    tokoh:[{id:'kekua',g:'9-kekua',r:0.994,x:-0.24,y:-0.14,s:0.27},{id:'jalak',g:'9-jalak',r:1.043,x:0.02,y:-0.06,s:0.3},{id:'lutung',g:'9-lutung',r:1.401,x:0.26,y:-0.12,s:0.3}],
+    tokoh:[{id:'kekua',g:'9-kekua',r:0.996,x:-0.33,y:-0.14,s:0.27,f:1},{id:'jalak',g:'9-jalak',r:1.04,x:0.28,y:-0.2,s:0.34,pohon:1},{id:'lutung',g:'9-lutung',r:1.401,x:-0.06,y:-0.12,s:0.29,f:1}],
     teks:'Setelah cukup beristirahat, I Lutung mulai tidak sabar.\n“Ayo, Kekua! Perutku sudah keroncongan!” serunya sambil memegang perut.\nNi Jalak tertawa kecil. “Kalian mau ke kebun I Kaki Perodong? Aku tahu jalannya!”\n“Wah, maukah kamu mengantar kami?” tanya I Kekua.\n“Tentu! Tetapi ingat, kebun itu milik I Kaki Perodong. Kita harus minta izin dulu sebelum mengambil pisangnya,” kata Ni Jalak.\n“Setuju!” jawab I Kekua dan I Lutung bersamaan.\nMereka pun pergi bersama menyusuri jalan setapak menuju kebun pisang I Kaki Perodong.',
     tanya:'Mengapa kita harus minta izin sebelum mengambil milik orang lain?' },
   10: { judul:'Halaman 9 · Di Kebun Pisang',
-    tokoh:[{id:'kekua',g:'10-kekua',r:1.082,x:-0.14,y:-0.14,s:0.3},{id:'lutung',g:'10-lutung',r:1.107,x:0.16,y:-0.08,s:0.32}],
+    tokoh:[{id:'kekua',g:'10-kekua',r:1.082,x:-0.14,y:-0.14,s:0.3},{id:'lutung',g:'10-lutung',r:1.107,x:0.2,y:0.1,s:0.3}],
     teks:'Sampai di kebun, I Lutung lupa meminta izin dan langsung memanjat.\nIa memakan pisang yang matang satu per satu. Nyam... nyam...\n“Lutung, mana bagianku?” tanya I Kekua.\nTetapi I Lutung hanya melempar kulit pisang.\nPluk! Kulit pisang jatuh di depan I Kekua.',
     tanya:'Apakah sikap I Lutung sudah benar? Mengapa?' },
   11: { judul:'Halaman 10 · I Kekua Sedih',
@@ -328,7 +328,7 @@ if (ADA) {
   wadah.innerHTML = `<a-scene id="adegan"
     mindar-image="imageTargetSrc: assets/targets/h${H}.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiLoading: no; missTolerance: 15; warmupTolerance: 3; filterMinCF: 0.0001; filterBeta: 0.001"
     color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; anisotropy: 8; maxCanvasWidth: 1920; maxCanvasHeight: 1920"
-    vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
+    vr-mode-ui="enabled: false" xr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
     cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .bisa-ketuk">
     <a-assets>
       <img id="img-kekua" src="assets/kekua.png" crossorigin="anonymous">
@@ -345,13 +345,35 @@ if (ADA) {
 // Ukuran & kemiringan tokoh AR. BESAR: tinggi tokoh relatif lebar halaman.
 // TEGAK 40°: cukup "berdiri" seperti buku pop-up, tetapi tetap menghadap kamera saat HP diarahkan ke bawah (tidak pipih).
 const BESAR = 1.1, TEGAK = 40;
+// ===== Pohon 3D dengan Ni Jalak bertengger di puncaknya (halaman pohon anggrek) =====
+function buatPohon(eng, tk, H, j) {
+  const el = (tag, at) => { const e = document.createElement(tag); for (const k in at) e.setAttribute(k, at[k]); eng.appendChild(e); return e; };
+  const kayu = 'color:#9a6a3a; roughness:1; flatShading:true; emissive:#6b4423; emissiveIntensity:0.4', daun = c => `color:${c}; roughness:1; flatShading:true; emissive:${c}; emissiveIntensity:0.45`;
+  el('a-cylinder', { radius:H*0.07, height:H*0.62, position:`0 ${H*0.31} 0`, material:kayu, 'segments-radial':8 });
+  el('a-cylinder', { radius:H*0.03, height:H*0.3, position:`${H*0.12} ${H*0.5} 0`, rotation:'0 0 -50', material:kayu, 'segments-radial':6 });
+  el('a-cylinder', { radius:H*0.03, height:H*0.28, position:`${-H*0.12} ${H*0.46} 0`, rotation:'0 0 55', material:kayu, 'segments-radial':6 });
+  [[0,0.74,0,0.24,'#6cbf45'],[-0.2,0.64,0.02,0.17,'#7fcf52'],[0.21,0.66,0.01,0.18,'#7fcf52'],[0,0.6,0.08,0.15,'#93d963']]
+    .forEach(([x,y,z,r,c]) => el('a-sphere', { radius:H*r, position:`${H*x} ${H*y} ${H*z}`, material:daun(c), 'segments-width':10, 'segments-height':8 }));
+  // bunga anggrek ungu di batang
+  [[0.07,0.2],[-0.06,0.3],[0.07,0.4],[-0.05,0.13]].forEach(([x,y]) =>
+    el('a-sphere', { radius:H*0.035, position:`${H*x} ${H*y} ${H*0.06}`, material:'color:#a34fd0; roughness:1', 'segments-width':8, 'segments-height':6 }));
+  // Ni Jalak di puncak pohon
+  const hb = H*0.42, wb = hb / tk.r;
+  const b = el('a-plane', { width:wb, height:hb, src:`assets/tokoh/h${tk.g}.webp`, position:`${H*0.02} ${H*0.84 + hb/2} ${H*0.12}`,
+                            material:'transparent:true; alphaTest:0.4; side:double; shader:flat' });
+  b.classList.add('badan'); b.dataset.h = H*0.84 + hb;
+  b.setAttribute('animation__goyang', { property:'rotation', from:'0 0 -4', to:'0 0 4', dur:1200, dir:'alternate', loop:true, easing:'easeInOutSine' });
+}
+
 // ===== Komponen tokoh: muncul seperti buku pop-up, bergoyang, melompat saat diketuk =====
 AFRAME.registerComponent('tokoh-popup', {
   schema: { delay: {default: 0} },
   init() {
     this.el.addEventListener('click', () => {
       const p = this.el.querySelector('.badan');
-      p.setAttribute('animation__lompat', { property:'position', from:`0 ${p.dataset.h/2} 0`, to:`0 ${p.dataset.h/2 + 0.08} 0`, dur:180, dir:'alternate', loop:2, easing:'easeOutQuad' });
+      if (!p.dataset.awal) { const q = p.getAttribute('position'); p.dataset.awal = `${q.x} ${q.y} ${q.z}`; }
+      const [px, py, pz] = p.dataset.awal.split(' ').map(Number);
+      p.setAttribute('animation__lompat', { property:'position', from:`${px} ${py} ${pz}`, to:`${px} ${py + 0.08} ${pz}`, dur:180, dir:'alternate', loop:2, easing:'easeOutQuad' });
       bunyi(660); bukaLihat(+this.el.dataset.urut);
     });
   },
@@ -385,11 +407,13 @@ const root = document.getElementById('target-root');
     eng.setAttribute('tokoh-popup', `delay: ${j*250}`);
     eng.dataset.tokoh = tk.id; eng.dataset.urut = j;
     eng.classList.add('bisa-ketuk');
+    if (tk.pohon) { buatPohon(eng, tk, h, j); t.appendChild(eng); return; }
     const badan = document.createElement('a-plane');
     badan.classList.add('badan');
     badan.dataset.h = h;
     badan.setAttribute('src', `assets/tokoh/h${tk.g}.webp`); badan.setAttribute('width', w); badan.setAttribute('height', h);
     badan.setAttribute('position', `0 ${h/2} 0`);
+    if (tk.f) badan.setAttribute('scale', '-1 1 1');   // dibalik agar tokoh saling berhadapan
     badan.setAttribute('material', 'transparent:true; alphaTest:0.4; side:double; shader:flat');
     badan.setAttribute('animation__goyang', { property:'rotation', from:'0 0 -3', to:'0 0 3', dur:1400 + j*200, dir:'alternate', loop:true, easing:'easeInOutSine' });
     eng.appendChild(badan);
