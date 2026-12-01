@@ -48,6 +48,17 @@
   #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; }
   #isi { margin-top:10px; max-height:32vh; overflow:auto; font-size:16px; line-height:1.5; display:none; white-space:pre-line; }
   #tanya { margin-top:10px; padding:10px 12px; border-radius:12px; background:#fff3c4; font-size:17px; font-weight:bold; display:none; }
+  .daftar { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:min(92vw,360px); }
+  .daftar button { border:0; border-radius:12px; padding:10px 0; font:inherit; font-size:16px; font-weight:bold; background:#fff; color:var(--hijau); box-shadow:0 2px 0 #9cbf7f; cursor:pointer; }
+  .daftar button:first-child { grid-column:span 2; }
+  .daftar button.kini { background:var(--kuning); }
+  #bGanti { position:fixed; top:12px; right:12px; z-index:12; border:0; border-radius:999px; padding:8px 14px; font:inherit; font-size:14px; font-weight:bold;
+            background:rgba(255,248,231,.95); box-shadow:0 2px 8px rgba(0,0,0,.3); display:none; cursor:pointer; }
+  #ganti { position:fixed; inset:0; z-index:30; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; }
+  #ganti.tampil { display:flex; }
+  #ganti .kotak { background:var(--krem); border-radius:20px; padding:16px; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  #ganti h2 { margin:0; color:var(--hijau); font-size:20px; }
+  @media (orientation:landscape) and (max-height:520px) { .daftar { grid-template-columns:repeat(6,1fr); width:min(92vw,520px); } #mulai .tokoh img { height:60px; } #mulai { gap:8px; } }
   @media (orientation:landscape) and (max-height:520px) {
     #kartu { left:auto; right:10px; bottom:10px; width:min(46vw,330px); padding:10px 12px 12px; transform:translateY(150%); }
     #kartu.tampil { transform:translateY(0); }
@@ -63,13 +74,18 @@
     <img src="assets/kekua.png" alt="I Kekua"><img src="assets/lutung.png" alt="I Lutung"><img src="assets/jalak.png" alt="Ni Jalak"><img src="assets/kakek.png" alt="I Kaki Perodong">
   </div>
   <h1>I Lutung dan I Kekua</h1>
-  <p>Buka bukumu pada halaman bertanda <b>“Pindai Aku!”</b>, lalu arahkan kamera ke gambar halaman itu.</p>
+  <p id="infoHlm"></p>
   <button class="tombol" id="bMulai">▶ Mulai</button>
+  <div id="pilihAwal"><div class="daftar" id="daftarAwal"></div></div>
+  <p>Setiap halaman bertanda <b>“Pindai Aku!”</b> punya QR sendiri. Pindai QR-nya, lalu arahkan kamera ke gambar halaman itu.</p>
   <p class="kecil">Pegang HP <b>mendatar</b> agar seluruh halaman terlihat. Izinkan akses kamera bila diminta, dan gunakan tempat yang terang.</p>
 </div>
 
 <div id="sapaan"></div>
-<div id="petunjuk">📖 Arahkan kamera ke seluruh halaman bertanda “Pindai Aku!”. Pegang HP mendatar.</div>
+<div id="petunjuk">📖 Arahkan kamera ke seluruh halaman ini. Pegang HP mendatar.</div>
+
+<button id="bGanti">📖 Ganti halaman</button>
+<div id="ganti"><div class="kotak"><h2>Pilih halaman</h2><div class="daftar" id="daftarGanti"></div><button class="tombol" id="bTutup">Tutup</button></div></div>
 
 <div id="kartu" aria-live="polite">
   <h2 id="judul">Halaman</h2>
@@ -81,23 +97,9 @@
   <div id="isi"></div>
 </div>
 
-<a-scene id="adegan"
-  mindar-image="imageTargetSrc: assets/targets.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiLoading: yes; filterMinCF: 0.0001; filterBeta: 0.001"
-  color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true"
-  vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
-  cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .bisa-ketuk">
-  <a-assets>
-    <img id="img-kekua" src="assets/kekua.png" crossorigin="anonymous">
-    <img id="img-lutung" src="assets/lutung.png" crossorigin="anonymous">
-    <img id="img-jalak" src="assets/jalak.png" crossorigin="anonymous">
-    <img id="img-kakek" src="assets/kakek.png" crossorigin="anonymous">
-  </a-assets>
-  <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-  <a-entity id="target-root"></a-entity>
-</a-scene>
 
 <script>
-// ===== Isi cerita per halaman (urutan = urutan target di assets/targets.mind) =====
+// ===== Isi cerita per halaman (nomor halaman = ?h=N di QR; target: assets/targets/hN.mind) =====
 const TOKOH = {
   kekua:  { img:'#img-kekua',  rasio:530/600, nama:'I Kekua',  sapa:'Halo! Aku I Kekua, si kura-kura.' },
   lutung: { img:'#img-lutung', rasio:600/482, nama:'I Lutung', sapa:'Hai! Aku I Lutung, si monyet.' },
@@ -106,40 +108,118 @@ const TOKOH = {
 };
 
 // x: posisi kiri-kanan di halaman (-0.5 s.d. 0.5), y: atas-bawah, s: tinggi tokoh
-const HALAMAN = [
-  { hlm:'3', judul:'Halaman 3 · Dua Sahabat',
+const HALAMAN = {
+  1: { judul:'Sampul · I Lutung dan I Kekua',
+    tokoh:[{id:'kekua',x:-0.22,y:-0.12,s:0.28},{id:'lutung',x:0.02,y:-0.1,s:0.3},{id:'jalak',x:0.25,y:-0.06,s:0.26}],
+    teks:'I Lutung dan I Kekua\nSahabat yang Peduli dan Bekerja Sama\n\nCerita bergambar berbantuan Augmented Reality, diadaptasi dari satua Bali “Lutung Teken Kekua”.',
+    tanya:'Lihat sampulnya. Menurutmu, cerita ini tentang apa?' },
+  3: { judul:'Halaman 3 · Dua Sahabat',
     tokoh:[{id:'kekua',x:-0.17,y:-0.12,s:0.30},{id:'lutung',x:0.18,y:-0.10,s:0.32}],
     teks:'Pada suatu hari, di sebuah desa di Pulau Bali, hiduplah seekor kura-kura bernama I Kekua. Ia bersahabat baik dengan seekor monyet bernama I Lutung. Meskipun berbeda, keduanya senang bermain, bercanda, dan menghabiskan waktu bersama di tepi sungai.',
     tanya:'Siapa sahabat baikmu? Apa yang senang kalian lakukan bersama?' },
-  { hlm:'5', judul:'Halaman 5 · Kupu-kupu dan Bunga',
+  4: { judul:'Halaman 4 · Musim Hujan',
+    tokoh:[{id:'kekua',x:-0.14,y:-0.12,s:0.34}],
+    teks:'Musim hujan pun tiba. Langit kelabu hampir setiap hari. Hujan deras membuat sungai meluap. Daun muda di sekitar tepian sungai yang biasa dimakan I Kekua sulit ditemukan.\nPerut I Kekua berbunyi, kruuuk... kruuuk...\n“Aduh, aku lapar sekali,” kata I Kekua pelan.',
+    tanya:'Pernahkah kamu merasa sangat lapar? Apa yang kamu rasakan?' },
+  5: { judul:'Halaman 5 · Kupu-kupu dan Bunga',
     tokoh:[{id:'kekua',x:0,y:-0.12,s:0.34}],
     teks:'I Kekua berteduh saat hujan deras. Ketika hujan mereda, ia melihat kupu-kupu hinggap pada bunga sepatu yang basah.\nKupu-kupu mengisap nektar bunga. Serbuk sari yang menempel pada tubuhnya akan terbawa ke bunga lain.\n“Kupu-kupu mendapat makanan, sedangkan bunga terbantu dalam penyerbukan. Keduanya sama-sama diuntungkan!” kata I Kekua kagum.\nHubungan yang saling menguntungkan ini disebut simbiosis mutualisme.',
     tanya:'Seperti kupu-kupu dan bunga, bagaimana kamu dan temanmu bisa saling membantu?' },
-  { hlm:'8–9', judul:'Halaman 8–9 · Bertemu Ni Jalak',
+  6: { judul:'Halaman 6 · Ayo Saling Membantu',
+    tokoh:[{id:'lutung',x:-0.16,y:-0.1,s:0.32},{id:'kekua',x:0.17,y:-0.13,s:0.28}],
+    teks:'Saat hujan reda, I Lutung melihat I Kekua duduk murung.\n“Kekua, kamu tampak sedih. Ada apa?” tanyanya.\n“Aku lapar. Daun muda sulit ditemukan,” jawab I Kekua.\n“Aku tahu kebun pisang I Kaki Perodong di seberang sungai! Aku tak bisa berenang, tetapi kita bisa pergi bersama. Pisangnya kita bagi dua!”\nI Kekua tersenyum. “Ayo, kita saling membantu!”',
+    tanya:'Bagaimana I Lutung tahu I Kekua sedang sedih?' },
+  7: { judul:'Halaman 7 · Menyeberangi Sungai',
+    tokoh:[{id:'kekua',x:-0.12,y:-0.14,s:0.28},{id:'lutung',x:0.16,y:-0.1,s:0.3}],
+    teks:'“Ayo cepat menyeberang!” seru I Lutung.\n“Tunggu, arusnya deras. Kita cari bagian yang lebih tenang,” usul I Kekua.\n“Baik, aku setuju denganmu,” jawab I Lutung.\nMereka mencari tempat aman. I Lutung naik ke punggung I Kekua dan berpegangan erat. Dengan bekerja sama, mereka tiba di seberang.',
+    tanya:'Saat bekerja dalam kelompok, apa yang dapat kamu lakukan agar semua teman saling membantu dan mencapai tujuan bersama?' },
+  8: { judul:'Halaman 8 · Bertemu Ni Jalak',
     tokoh:[{id:'kekua',x:-0.24,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.30},{id:'lutung',x:0.26,y:-0.12,s:0.28}],
-    teks:'Setelah menyeberangi sungai, I Kekua dan I Lutung beristirahat di bawah pohon rindang. Di pohon itu tinggal Ni Jalak, seekor burung jalak Bali yang cerdas dan bijaksana.\n“Halo! Aku Ni Jalak. Kalian mau ke mana?” sapanya ramah.\n“Kami hendak ke kebun pisang,” jawab I Kekua.\nI Kekua melihat anggrek menempel pada batang pohon. “Apakah anggrek itu mengganggu pohon?” tanyanya.\n“Tidak, Kekua. Anggrek mendapat tempat hidup, sedangkan pohon tidak dirugikan,” jelas Ni Jalak. Hubungan ini disebut simbiosis komensalisme.\n“Kebun itu milik I Kaki Perodong. Kita harus minta izin dulu sebelum mengambil pisangnya,” kata Ni Jalak.\n“Setuju!” jawab I Kekua dan I Lutung bersamaan.',
+    teks:'Setelah menyeberangi sungai, I Kekua dan I Lutung beristirahat di bawah pohon rindang.\nDi pohon rindang itu tinggal Ni Jalak, seekor burung jalak Bali yang cerdas dan bijaksana. Ia senang berbagi pengetahuan dan membantu hewan-hewan di sekitar sungai.\n“Halo! Aku Ni Jalak. Kalian mau ke mana?” sapanya ramah.\n“Kami hendak ke kebun pisang,” jawab I Kekua.\nSaat berbincang, I Kekua melihat anggrek menempel pada batang pohon.\n“Kenapa ada bunga anggrek tumbuh menempel di pohon? Apakah anggrek itu mengganggu pohon?” tanyanya penasaran.\n“Tidak, Kekua. Anggrek mendapat tempat hidup, sedangkan pohon tidak dirugikan,” jelas Ni Jalak.\nHubungan ini disebut simbiosis komensalisme.',
+    tanya:'Apa itu simbiosis komensalisme? Sebutkan contohnya!' },
+  9: { judul:'Halaman 9 · Minta Izin Dulu',
+    tokoh:[{id:'kekua',x:-0.24,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.30},{id:'lutung',x:0.26,y:-0.12,s:0.28}],
+    teks:'Setelah cukup beristirahat, I Lutung mulai tidak sabar.\n“Ayo, Kekua! Perutku sudah keroncongan!” serunya sambil memegang perut.\nNi Jalak tertawa kecil. “Kalian mau ke kebun I Kaki Perodong? Aku tahu jalannya!”\n“Wah, maukah kamu mengantar kami?” tanya I Kekua.\n“Tentu! Tetapi ingat, kebun itu milik I Kaki Perodong. Kita harus minta izin dulu sebelum mengambil pisangnya,” kata Ni Jalak.\n“Setuju!” jawab I Kekua dan I Lutung bersamaan.\nMereka pun pergi bersama menyusuri jalan setapak menuju kebun pisang I Kaki Perodong.',
     tanya:'Mengapa kita harus minta izin sebelum mengambil milik orang lain?' },
-  { hlm:'11', judul:'Halaman 11 · I Kekua Sedih',
+  10: { judul:'Halaman 10 · Di Kebun Pisang',
+    tokoh:[{id:'kekua',x:-0.14,y:-0.14,s:0.28},{id:'lutung',x:0.16,y:-0.08,s:0.32}],
+    teks:'Sampai di kebun, I Lutung lupa meminta izin dan langsung memanjat.\nIa memakan pisang yang matang satu per satu. Nyam... nyam...\n“Lutung, mana bagianku?” tanya I Kekua.\nTetapi I Lutung hanya melempar kulit pisang.\nPluk! Kulit pisang jatuh di depan I Kekua.',
+    tanya:'Apakah sikap I Lutung sudah benar? Mengapa?' },
+  11: { judul:'Halaman 11 · I Kekua Sedih',
     tokoh:[{id:'kekua',x:-0.16,y:-0.14,s:0.28},{id:'lutung',x:0.2,y:-0.08,s:0.32}],
     teks:'I Kekua menunduk. Matanya berkaca-kaca.\n“Aku sudah membawamu menyeberangi sungai yang deras. Kamu berjanji membagi pisang, tetapi aku tidak mendapat bagian,” katanya lirih.\nI Lutung malah tertawa. I Kekua merasa sedih dan kecewa.',
     tanya:'Apa yang dirasakan I Kekua? Mengapa ia merasa begitu?' },
-  { hlm:'13', judul:'Halaman 13 · Saling Menolong',
+  12: { judul:'Halaman 12 · Pemilik Kebun Datang',
+    tokoh:[{id:'kekua',x:-0.27,y:-0.14,s:0.26},{id:'lutung',x:-0.02,y:-0.12,s:0.26},{id:'kakek',x:0.25,y:-0.08,s:0.36}],
+    teks:'Tiba-tiba datang I Kaki Perodong, pemilik kebun, membawa keranjang.\n“Siapa yang memakan pisangku tanpa izin?” serunya.\nI Lutung terkejut dan buru-buru turun, tetapi kakinya tergelincir.\nGedebuk! I Lutung jatuh dan kakinya terkilir.',
+    tanya:'Apa akibatnya jika kita mengambil milik orang lain tanpa izin?' },
+  13: { judul:'Halaman 13 · Saling Menolong',
     tokoh:[{id:'kekua',x:-0.27,y:-0.14,s:0.26},{id:'lutung',x:-0.02,y:-0.12,s:0.26},{id:'kakek',x:0.25,y:-0.08,s:0.36}],
     teks:'I Lutung meringis dan gemetar menahan sakit.\n“Kakimu sakit sekali, ya?” tanya I Kekua khawatir. I Lutung mengangguk.\nWalau masih kecewa, I Kekua mendekat. “Jangan takut. Aku menemanimu.”\nI Lutung menunduk. “Kakek, aku memakan pisangmu tanpa izin. Maafkan aku,” katanya.\n“Kakek, tolong bantu sahabatku!” pinta I Kekua.\nI Kaki Perodong segera menolong I Lutung.',
     tanya:'Mengapa I Kekua tetap mau menolong?' },
-  { hlm:'14', judul:'Halaman 14 · Benalu di Pohon',
+  14: { judul:'Halaman 14 · Benalu di Pohon',
     tokoh:[{id:'kekua',x:-0.22,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.28},{id:'lutung',x:0.25,y:-0.12,s:0.28}],
     teks:'Tiba-tiba, Ni Jalak melihat dahan pohon yang mulai layu.\n“Lihat! Ada benalu yang menempel pada pohon itu!” serunya.\n“Benalu mengambil air dan zat hara dari pohon. Benalu diuntungkan, tetapi pohonnya dirugikan. Inilah simbiosis parasitisme,” jelas Ni Jalak.\n“Wah, kasihan pohonnya!” kata I Kekua.\nNi Jalak mengangguk. “Begitu juga dalam persahabatan. Jangan sampai kita mencari keuntungan sendiri hingga merugikan teman.”\nI Lutung terdiam. Ia teringat perbuatannya kepada I Kekua.',
     tanya:'Apa tindakan I Lutung untuk memperbaiki kesalahannya?' },
-  { hlm:'15', judul:'Halaman 15 · Saling Memaafkan',
+  15: { judul:'Halaman 15 · Saling Memaafkan',
     tokoh:[{id:'lutung',x:-0.08,y:-0.1,s:0.3},{id:'kekua',x:0.12,y:-0.14,s:0.27}],
     teks:'I Lutung menatap sahabatnya dan ingin mendengar perasaannya.\n“Kekua, apa yang kamu rasakan tadi?” tanya I Lutung lembut. Ia mendengarkan tanpa menyela.\n“Aku sedih karena kamu melupakan janji kita,” jawab I Kekua.\n“Sekarang aku mengerti. Kamu kecewa karena aku tidak berbagi. Maafkan aku,” kata I Lutung.\n“Aku memaafkanmu. Mari kita saling menjaga kepercayaan,” jawab I Kekua.\nMereka pun berpelukan.',
     tanya:'Bagaimana I Lutung menunjukkan bahwa ia sungguh menyesal?' },
-  { hlm:'17', judul:'Halaman 17 · Berbagi dengan Adil',
+  16: { judul:'Halaman 16 · Bekerja Sama di Kebun',
+    tokoh:[{id:'kakek',x:-0.3,y:-0.1,s:0.3},{id:'kekua',x:-0.1,y:-0.14,s:0.24},{id:'lutung',x:0.1,y:-0.12,s:0.25},{id:'jalak',x:0.3,y:-0.08,s:0.24}],
+    teks:'“Maukah kalian membantu merawat kebun?” tanya I Kaki Perodong.\n“Aku bisa memanjat dan membersihkan benalu!” kata I Lutung.\n“Aku mengumpulkan benalu yang jatuh,” sahut I Kekua.\n“Aku menunjukkan dahan yang masih terkena benalu!” tambah Ni Jalak.\nMereka bekerja sesuai kemampuan masing-masing.\n“Hebat! Peran kalian berbeda, tetapi semuanya berguna bagi kebun dan sesama,” puji I Kaki Perodong. Ia menghadiahkan pisang matang kepada mereka.',
+    tanya:'Apa kemampuan yang bisa kamu gunakan untuk membantu teman?' },
+  17: { judul:'Halaman 17 · Berbagi dengan Adil',
     tokoh:[{id:'kekua',x:-0.25,y:-0.14,s:0.25},{id:'lutung',x:0,y:-0.12,s:0.27},{id:'jalak',x:0.25,y:-0.08,s:0.27}],
     teks:'Kali ini I Lutung membagi pisang dengan adil.\n“Satu untukmu, satu untukku,” katanya. Ia juga memberikan satu pisang kepada Ni Jalak.\nArus sungai semakin tenang. I Kekua kembali membawa I Lutung pulang menyeberangi sungai.\nKini mereka saling menolong dan menghargai, seperti sahabat yang menjaga janji.',
     tanya:'Bagaimana caramu berbagi dengan adil?' }
-];
+};
+const NOMOR = Object.keys(HALAMAN).map(Number);
+const prm = new URLSearchParams(location.search);
+const H = Number(prm.get('h'));
+const ADA = HALAMAN[H] !== undefined;
+
+// ===== Pemilih halaman =====
+function isiPilihan(el) {
+  el.innerHTML = '';
+  NOMOR.forEach(n => {
+    const b = document.createElement('button');
+    b.textContent = n === 1 ? 'Sampul' : n; if (n === H) b.className = 'kini';
+    b.onclick = () => { location.search = `?h=${n}&mulai=1`; };
+    el.appendChild(b);
+  });
+}
+isiPilihan(document.getElementById('daftarAwal'));
+isiPilihan(document.getElementById('daftarGanti'));
+document.getElementById('bGanti').onclick = () => document.getElementById('ganti').classList.add('tampil');
+document.getElementById('bTutup').onclick = () => document.getElementById('ganti').classList.remove('tampil');
+if (ADA) {
+  document.getElementById('infoHlm').innerHTML = `Halaman yang dipindai: <b>${H === 1 ? 'Sampul' : 'Halaman ' + H}</b>`;
+  document.getElementById('pilihAwal').style.display = 'none';
+} else {
+  document.getElementById('bMulai').style.display = 'none';
+  document.getElementById('infoHlm').textContent = 'Pilih halaman yang ingin dipindai:';
+}
+
+// ===== Adegan AR dibuat setelah halaman diketahui, agar hanya target halaman itu yang diunduh =====
+if (ADA) {
+  const wadah = document.createElement('div');
+  wadah.innerHTML = `<a-scene id="adegan"
+    mindar-image="imageTargetSrc: assets/targets/h${H}.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiLoading: yes; filterMinCF: 0.0001; filterBeta: 0.001"
+    color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
+    cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .bisa-ketuk">
+    <a-assets>
+      <img id="img-kekua" src="assets/kekua.png" crossorigin="anonymous">
+      <img id="img-lutung" src="assets/lutung.png" crossorigin="anonymous">
+      <img id="img-jalak" src="assets/jalak.png" crossorigin="anonymous">
+      <img id="img-kakek" src="assets/kakek.png" crossorigin="anonymous">
+    </a-assets>
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+    <a-entity id="target-root"></a-entity>
+  </a-scene>`;
+  document.body.appendChild(wadah.firstElementChild);
+}
 
 // ===== Komponen tokoh: muncul seperti buku pop-up, bergoyang, melompat saat diketuk =====
 AFRAME.registerComponent('tokoh-popup', {
@@ -161,8 +241,9 @@ AFRAME.registerComponent('tokoh-popup', {
   }
 });
 
+if (ADA) {
 const root = document.getElementById('target-root');
-HALAMAN.forEach((hal, i) => {
+[HALAMAN[H]].forEach((hal, i) => {
   const t = document.createElement('a-entity');
   t.setAttribute('mindar-image-target', `targetIndex: ${i}`);
   hal.tokoh.forEach((tk, j) => {
@@ -191,11 +272,12 @@ HALAMAN.forEach((hal, i) => {
   });
   t.addEventListener('targetFound', () => {
     t.querySelectorAll('[tokoh-popup]').forEach(e => e.components['tokoh-popup'].muncul());
-    tampilkan(i);
+    tampilkan(H);
   });
   t.addEventListener('targetLost', () => { document.getElementById('petunjuk').style.display = 'block'; });
   root.appendChild(t);
 });
+}
 
 // ===== Efek bunyi "pop" singkat saat tokoh muncul =====
 let audioCtx;
@@ -238,14 +320,18 @@ document.getElementById('bTeks').onclick = () => {
 };
 
 // ===== Mulai =====
-document.getElementById('bMulai').onclick = async () => {
+function mulai() {
+  if (!ADA) return;
   bunyi(600);
   document.getElementById('mulai').style.display = 'none';
   document.getElementById('petunjuk').style.display = 'block';
+  document.getElementById('bGanti').style.display = 'block';
   const scene = document.getElementById('adegan');
   const go = () => scene.systems['mindar-image-system'].start();
   scene.hasLoaded ? go() : scene.addEventListener('loaded', go);
-};
+}
+document.getElementById('bMulai').onclick = mulai;
+if (ADA && prm.get('mulai') === '1') mulai();
 </script>
 </body>
 </html>

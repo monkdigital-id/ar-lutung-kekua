@@ -3,6 +3,6 @@
 WebAR untuk buku cerita bergambar *I Lutung dan I Kekua* (IPAS Kelas III SD).
 Pindai QR di buku → arahkan kamera ke halaman bertanda **“Pindai Aku!”** → tokoh muncul, dan ada pertanyaan *Ayo Berpikir*.
 
-- Halaman target: 3, 5, 8–9, 11, 13, 14, 15, 17 (`assets/targets.mind`, MindAR image tracking)
+- Satu QR per halaman: sampul dan halaman 3–17, URL `?h=N` → hanya memuat `assets/targets/hN.mind` (±0,6 MB). Tanpa parameter: muncul pemilih halaman.
 - Teknologi: A-Frame 1.5.0 + MindAR 1.2.5 (disimpan di `vendor/`), tanpa instal aplikasi
 - Teks cerita & pertanyaan: ubah di `index.html` bagian `HALAMAN`
