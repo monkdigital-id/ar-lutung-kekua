@@ -98,8 +98,7 @@
   #muat.galat #muatBar, #muat.galat img { display:none; }
   #offlineKet { min-height:1.2em; }
   .tautan { color:var(--hijau); font-weight:bold; }
-  @media (orientation:portrait) { #putar { display:block; margin-top:6px; font-weight:bold; color:#b35400; } }
-  @media (orientation:landscape) and (max-height:520px) { #lihat img { max-height:62vh; max-width:60vw; } #lihat { gap:6px; } #lihat .kata { font-size:15px; } #lihat .nama { font-size:19px; } }
+  html:not(.lanskap) #putar { display:block; margin-top:6px; font-weight:bold; color:#b35400; }
   #isi { margin-top:10px; max-height:32vh; overflow:auto; font-size:16px; line-height:1.5; display:none; white-space:pre-line; }
   #tanya { margin-top:10px; padding:10px 12px; border-radius:12px; background:#fff3c4; font-size:17px; font-weight:bold; display:none; }
   .daftar { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:min(92vw,360px); }
@@ -111,13 +110,35 @@
   #ganti.tampil { display:flex; }
   #ganti .kotak { background:var(--krem); border-radius:20px; padding:16px; display:flex; flex-direction:column; align-items:center; gap:12px; }
   #ganti h2 { margin:0; color:var(--hijau); font-size:20px; }
-  @media (orientation:landscape) and (max-height:520px) { .daftar { grid-template-columns:repeat(6,1fr); width:min(92vw,520px); } #mulai .tokoh img { height:60px; } #mulai { gap:8px; } }
-  @media (orientation:landscape) and (max-height:520px) {
-    #kartu { left:auto; right:10px; bottom:10px; width:min(46vw,330px); padding:10px 12px 12px; transform:translateY(150%); }
-    #kartu.tampil { transform:translateY(0); }
-    #kartu h2 { font-size:16px; } #kartu .aksi button { font-size:13px; padding:9px 4px; }
-    #isi { max-height:45vh; font-size:14px; }
-  }
+  /* ===== Mode mendatar (landscape): kelas .lanskap dipasang JS mengikuti orientasi HP =====
+     Tidak memakai @media tinggi layar, karena video kamera AR bisa membuat browser HP salah membaca ukuran layar. */
+  html.lanskap .daftar { grid-template-columns:repeat(6,1fr); width:min(92vw,520px); }
+  html.lanskap #mulai { gap:8px; padding:12px 24px; overflow:auto; justify-content:flex-start; }
+  html.lanskap #mulai .tokoh img { height:56px; }
+  html.lanskap #mulai h1 { font-size:24px; } html.lanskap #mulai p { font-size:14px; }
+  /* kartu cerita jadi panel di sisi kanan, tombol bertumpuk satu kolom */
+  html.lanskap #kartu { left:auto; right:10px; top:66px; bottom:auto; max-height:calc(100% - 76px); width:min(34vw,280px); padding:10px 12px; transform:translateX(130%);
+                        display:flex; flex-direction:column; overflow:auto; }
+  html.lanskap #kartu.tampil { transform:translateX(0); }
+  html.lanskap #kartu h2 { font-size:15px; margin-bottom:6px; }
+  html.lanskap #kartu .aksi { grid-template-columns:1fr; gap:6px; }
+  html.lanskap #kartu .aksi button { font-size:14px; padding:8px 6px; }
+  html.lanskap #bDengar { grid-column:auto; }
+  html.lanskap #isi { max-height:none; font-size:14px; }
+  html.lanskap #tanya { font-size:15px; }
+  /* lihat tokoh: gambar di kiri, nama & ucapan di kanan */
+  html.lanskap #lihat { flex-direction:row; flex-wrap:wrap; gap:4px 24px; padding:12px 60px; }
+  html.lanskap #lihat img { max-height:80vh; max-width:45vw; }
+  html.lanskap #lihat .info { display:flex; flex-direction:column; align-items:center; gap:10px; max-width:40vw; }
+  html.lanskap #lihat .kata { font-size:15px; } html.lanskap #lihat .nama { font-size:20px; }
+  /* tebak perasaan & foto: dua kolom */
+  html.lanskap .panel .kotak { width:min(94vw,680px); display:grid; grid-template-columns:auto 1fr; align-items:center; column-gap:16px; padding:12px 16px; }
+  html.lanskap #kuisImg { grid-row:1 / span 3; max-height:70vh; max-width:32vw; }
+  html.lanskap #kuisOpsi button span { font-size:30px; }
+  html.lanskap #foto .kotak { grid-template-columns:1fr auto; }
+  html.lanskap #fotoImg { max-height:78vh; }
+  html.lanskap #foto .aksi { flex-direction:column; }
+  html.lanskap #ganti .kotak { max-height:92vh; overflow:auto; }
 </style>
 </head>
 <body>
@@ -150,9 +171,9 @@
 <div id="lihat" role="dialog" aria-label="Lihat tokoh">
   <button class="tombol" id="lihatTutup">✕</button>
   <img id="lihatImg" alt="">
-  <div class="nama" id="lihatNama"></div>
+  <div class="info"><div class="nama" id="lihatNama"></div>
   <div class="kata" id="lihatKata"></div>
-  <div class="nav"><button id="lihatKiri" aria-label="Tokoh sebelumnya">◀</button><span id="lihatNo"></span><button id="lihatKanan" aria-label="Tokoh berikutnya">▶</button></div>
+  <div class="nav"><button id="lihatKiri" aria-label="Tokoh sebelumnya">◀</button><span id="lihatNo"></span><button id="lihatKanan" aria-label="Tokoh berikutnya">▶</button></div></div>
 </div>
 
 <button id="bGanti">📖 Ganti halaman</button>
@@ -250,6 +271,29 @@ const HALAMAN = {
     teks:'Kali ini I Lutung membagi pisang dengan adil.\n“Satu untukmu, satu untukku,” katanya. Ia juga memberikan satu pisang kepada Ni Jalak.\nArus sungai semakin tenang. I Kekua kembali membawa I Lutung pulang menyeberangi sungai.\nKini mereka saling menolong dan menghargai, seperti sahabat yang menjaga janji.',
     tanya:'Bagaimana caramu berbagi dengan adil?' }
 };
+// ===== Orientasi HP: tata letak ikut berputar (tegak / mendatar) =====
+function lanskap() {
+  const o = screen.orientation && screen.orientation.type;
+  if (o && matchMedia('(pointer: coarse)').matches) return o.startsWith('landscape');   // HP/tablet: ikuti sensor orientasi
+  if (typeof window.orientation === 'number') return Math.abs(window.orientation) === 90;   // Safari lama
+  return matchMedia('(orientation: landscape)').matches;
+}
+let tPutar;
+function cekOrientasi() {
+  const l = lanskap(), html = document.documentElement, berubah = html.classList.contains('lanskap') !== l;
+  html.classList.toggle('lanskap', l);
+  if (berubah) {
+    const k = document.getElementById('kartu');
+    if (k) k.classList.toggle('ringkas', !l);            // mendatar: kartu terbuka di samping; tegak: ringkas di bawah
+  }
+  // beri tahu kamera AR agar ukuran video & kanvas disesuaikan setelah HP selesai berputar
+  clearTimeout(tPutar); tPutar = setTimeout(() => window.dispatchEvent(new Event('resize')), 350);
+}
+cekOrientasi();
+if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', cekOrientasi);
+window.addEventListener('orientationchange', cekOrientasi);
+window.addEventListener('resize', () => { if (document.documentElement.classList.contains('lanskap') !== lanskap()) cekOrientasi(); });
+
 const NOMOR = Object.keys(HALAMAN).sort((a,b)=>parseFloat(a)-parseFloat(b)||a.length-b.length);
 const LABEL = id => HALAMAN[id].judul.match(/Halaman (\d+)/)[1];
 const prm = new URLSearchParams(location.search);
@@ -430,7 +474,7 @@ function tampilkan(i) {
   document.getElementById('bKuis').style.display = EMOSI[i] ? '' : 'none';
   siapkanNarasi(i, document.getElementById('bDengar'));
   const k = document.getElementById('kartu');
-  if (matchMedia('(orientation:portrait)').matches) k.classList.add('ringkas'); // di HP tegak, kartu ringkas agar halaman tetap terlihat
+  if (!lanskap()) k.classList.add('ringkas'); // di HP tegak, kartu ringkas agar halaman tetap terlihat
   k.classList.add('tampil');
 }
 document.getElementById('bTanya').onclick = () => {
