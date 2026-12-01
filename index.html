@@ -282,7 +282,8 @@ const root = document.getElementById('target-root');
   const t = document.createElement('a-entity');
   t.setAttribute('mindar-image-target', `targetIndex: ${i}`);
   hal.tokoh.forEach((tk, j) => {
-    const h = tk.s * BESAR, w = h / tk.r, x = tk.x * 0.85;
+    const h = tk.s * BESAR * (hal.tokoh.length > 3 ? 0.82 : 1), w = h / tk.r, // halaman 4 tokoh sedikit diperkecil agar tidak bertumpuk
+          x = tk.x * 0.85;
     // bayangan di atas kertas
     const bay = document.createElement('a-circle');
     bay.setAttribute('position', `${x} ${tk.y + 0.05} 0.002`);
