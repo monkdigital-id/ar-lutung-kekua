@@ -1,6 +1,6 @@
 // Service worker: AR tetap bisa dipakai tanpa internet setelah pernah dibuka / disimpan.
 // Ubah VERSI setiap kali ada pembaruan agar HP mengunduh versi baru.
-const VERSI = 'v2';
+const VERSI = 'v3';
 const CACHE_APP = 'lk-app-' + VERSI, CACHE_ASET = 'lk-aset-' + VERSI;
 const INTI = ['./', 'index.html', 'fitur.js', 'manifest.json', 'vendor/aframe-v1.5.0.min.js', 'vendor/mindar-image-aframe.prod.js',
               'assets/kekua.png', 'assets/lutung.png', 'assets/jalak.png', 'assets/kakek.png'];

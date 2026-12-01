@@ -159,7 +159,7 @@ async function unduhDenganKemajuan(url, kemajuan) {
 }
 
 // ===== Simpan semua halaman untuk dipakai tanpa internet =====
-const CACHE_ASET = 'lk-aset-v2'; // harus sama dengan sw.js
+const CACHE_ASET = 'lk-aset-v3'; // harus sama dengan sw.js
 async function simpanOffline(tombol, keterangan) {
   if (!('caches' in window)) { keterangan.textContent = 'Browser ini belum mendukung mode offline.'; return; }
   const daftar = ['index.html', 'fitur.js', 'guru.html', 'manifest.json', 'vendor/aframe-v1.5.0.min.js', 'vendor/mindar-image-aframe.prod.js',

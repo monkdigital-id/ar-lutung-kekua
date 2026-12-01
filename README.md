@@ -3,7 +3,7 @@
 WebAR untuk buku cerita bergambar *I Lutung dan I Kekua* (IPAS Kelas III SD).
 Pindai QR di buku → arahkan kamera ke halaman bertanda **“Pindai Aku!”** → tokoh muncul, dan ada pertanyaan *Ayo Berpikir*.
 
-- Satu QR per halaman buku (3–18, sampul tanpa QR). Kode QR `h` adalah ID tetap, bukan nomor halaman: hlm 9 = `8b`, hlm 10–18 = `9`–`17`, URL `?h=N` → hanya memuat `assets/targets/hN.mind` (±0,6 MB). Tanpa parameter: muncul pemilih halaman.
+- Satu QR per halaman cerita bernomor 1–16 (halaman Canva 3–18; sampul, petunjuk, rangkuman, dan sampul belakang tanpa QR). Kode QR `h` adalah ID tetap, bukan nomor halaman: nomor 1–6 = `3`–`8`, nomor 7 = `8b`, nomor 8–16 = `9`–`17`. URL `?h=ID` hanya memuat `assets/targets/hID.mind` (±0,6 MB). Tanpa parameter: muncul pemilih halaman.
 - Teknologi: A-Frame 1.5.0 + MindAR 1.2.5 (disimpan di `vendor/`), tanpa instal aplikasi
 - Teks cerita & pertanyaan: ubah di `index.html` bagian `HALAMAN`
 
