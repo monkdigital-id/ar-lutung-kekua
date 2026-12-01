@@ -50,7 +50,6 @@
   #tanya { margin-top:10px; padding:10px 12px; border-radius:12px; background:#fff3c4; font-size:17px; font-weight:bold; display:none; }
   .daftar { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:min(92vw,360px); }
   .daftar button { border:0; border-radius:12px; padding:10px 0; font:inherit; font-size:16px; font-weight:bold; background:#fff; color:var(--hijau); box-shadow:0 2px 0 #9cbf7f; cursor:pointer; }
-  .daftar button:first-child { grid-column:span 2; }
   .daftar button.kini { background:var(--kuning); }
   #bGanti { position:fixed; top:12px; right:12px; z-index:12; border:0; border-radius:999px; padding:8px 14px; font:inherit; font-size:14px; font-weight:bold;
             background:rgba(255,248,231,.95); box-shadow:0 2px 8px rgba(0,0,0,.3); display:none; cursor:pointer; }
@@ -109,10 +108,6 @@ const TOKOH = {
 
 // x: posisi kiri-kanan di halaman (-0.5 s.d. 0.5), y: atas-bawah, s: tinggi tokoh
 const HALAMAN = {
-  1: { judul:'Sampul · I Lutung dan I Kekua',
-    tokoh:[{id:'kekua',x:-0.22,y:-0.12,s:0.28},{id:'lutung',x:0.02,y:-0.1,s:0.3},{id:'jalak',x:0.25,y:-0.06,s:0.26}],
-    teks:'I Lutung dan I Kekua\nSahabat yang Peduli dan Bekerja Sama\n\nCerita bergambar berbantuan Augmented Reality, diadaptasi dari satua Bali “Lutung Teken Kekua”.',
-    tanya:'Lihat sampulnya. Menurutmu, cerita ini tentang apa?' },
   3: { judul:'Halaman 3 · Dua Sahabat',
     tokoh:[{id:'kekua',x:-0.17,y:-0.12,s:0.30},{id:'lutung',x:0.18,y:-0.10,s:0.32}],
     teks:'Pada suatu hari, di sebuah desa di Pulau Bali, hiduplah seekor kura-kura bernama I Kekua. Ia bersahabat baik dengan seekor monyet bernama I Lutung. Meskipun berbeda, keduanya senang bermain, bercanda, dan menghabiskan waktu bersama di tepi sungai.',
@@ -184,7 +179,7 @@ function isiPilihan(el) {
   el.innerHTML = '';
   NOMOR.forEach(n => {
     const b = document.createElement('button');
-    b.textContent = n === 1 ? 'Sampul' : n; if (n === H) b.className = 'kini';
+    b.textContent = n; if (n === H) b.className = 'kini';
     b.onclick = () => { location.search = `?h=${n}&mulai=1`; };
     el.appendChild(b);
   });
@@ -194,7 +189,7 @@ isiPilihan(document.getElementById('daftarGanti'));
 document.getElementById('bGanti').onclick = () => document.getElementById('ganti').classList.add('tampil');
 document.getElementById('bTutup').onclick = () => document.getElementById('ganti').classList.remove('tampil');
 if (ADA) {
-  document.getElementById('infoHlm').innerHTML = `Halaman yang dipindai: <b>${H === 1 ? 'Sampul' : 'Halaman ' + H}</b>`;
+  document.getElementById('infoHlm').innerHTML = `Halaman yang dipindai: <b>Halaman ${H}</b>`;
   document.getElementById('pilihAwal').style.display = 'none';
 } else {
   document.getElementById('bMulai').style.display = 'none';
