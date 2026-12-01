@@ -44,8 +44,29 @@
   #kartu.tampil { transform:translate(-50%,0); }
   #kartu h2 { margin:0 0 8px; font-size:19px; color:var(--hijau); }
   #kartu .aksi { display:flex; gap:8px; flex-wrap:wrap; }
-  #kartu .aksi button { flex:1 1 45%; border:0; border-radius:14px; padding:11px 6px; font:inherit; font-size:15px; font-weight:bold; cursor:pointer; }
-  #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; }
+  #kartu .aksi button { flex:1 1 30%; border:0; border-radius:14px; padding:11px 6px; font:inherit; font-size:15px; font-weight:bold; cursor:pointer; }
+  #bTanya { background:var(--kuning); } #bTeks { background:#e3eef8; } #bLihat { background:#d9f2c8; }
+  #kartu h2 { display:flex; align-items:center; justify-content:space-between; gap:8px; cursor:pointer; }
+  #kartu h2::after { content:'▾'; font-size:16px; opacity:.6; }
+  #kartu.ringkas h2 { margin:0; } #kartu.ringkas h2::after { content:'▴'; }
+  #kartu.ringkas .aksi, #kartu.ringkas #isi, #kartu.ringkas #tanya { display:none !important; }
+
+  /* Lihat tokoh besar (layar penuh) */
+  #lihat { position:fixed; inset:0; z-index:25; display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:16px;
+           background:radial-gradient(circle at 50% 45%, rgba(255,248,231,.97) 0%, rgba(233,247,216,.95) 55%, rgba(30,50,20,.85) 100%); }
+  #lihat.tampil { display:flex; }
+  #lihat img { max-width:88vw; max-height:58vh; object-fit:contain; filter:drop-shadow(0 10px 12px rgba(0,0,0,.3)); animation:masuk .5s cubic-bezier(.2,1.5,.4,1), ayun 2.4s ease-in-out .5s infinite; transform-origin:50% 100%; }
+  @keyframes masuk { from { transform:scale(.3) translateY(40px); opacity:0 } to { transform:scale(1); opacity:1 } }
+  @keyframes ayun { 0%,100% { transform:rotate(-2deg) } 50% { transform:rotate(2deg) translateY(-6px) } }
+  #lihat .nama { font-size:24px; font-weight:bold; color:var(--hijau); }
+  #lihat .kata { font-size:18px; background:#fff; border-radius:16px; padding:10px 14px; max-width:min(90vw,460px); text-align:center; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+  #lihat .nav { display:flex; gap:12px; align-items:center; }
+  #lihat .nav button { border:0; border-radius:999px; width:56px; height:56px; font-size:26px; background:#fff; box-shadow:0 3px 0 #9cbf7f; cursor:pointer; }
+  #lihat .nav span { font-size:15px; min-width:48px; text-align:center; }
+  #lihatTutup { position:absolute; top:12px; right:12px; }
+  #putar { display:none; }
+  @media (orientation:portrait) { #putar { display:block; margin-top:6px; font-weight:bold; color:#b35400; } }
+  @media (orientation:landscape) and (max-height:520px) { #lihat img { max-height:62vh; max-width:60vw; } #lihat { gap:6px; } #lihat .kata { font-size:15px; } #lihat .nama { font-size:19px; } }
   #isi { margin-top:10px; max-height:32vh; overflow:auto; font-size:16px; line-height:1.5; display:none; white-space:pre-line; }
   #tanya { margin-top:10px; padding:10px 12px; border-radius:12px; background:#fff3c4; font-size:17px; font-weight:bold; display:none; }
   .daftar { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; width:min(92vw,360px); }
@@ -81,7 +102,15 @@
 </div>
 
 <div id="sapaan"></div>
-<div id="petunjuk">📖 Arahkan kamera ke seluruh halaman ini. Pegang HP mendatar.</div>
+<div id="petunjuk">📖 Arahkan kamera ke halaman ini sampai gambarnya memenuhi layar.<div id="putar">🔄 Putar HP mendatar agar tokoh tampak lebih besar.</div></div>
+
+<div id="lihat" role="dialog" aria-label="Lihat tokoh">
+  <button class="tombol" id="lihatTutup">✕</button>
+  <img id="lihatImg" alt="">
+  <div class="nama" id="lihatNama"></div>
+  <div class="kata" id="lihatKata"></div>
+  <div class="nav"><button id="lihatKiri" aria-label="Tokoh sebelumnya">◀</button><span id="lihatNo"></span><button id="lihatKanan" aria-label="Tokoh berikutnya">▶</button></div>
+</div>
 
 <button id="bGanti">📖 Ganti halaman</button>
 <div id="ganti"><div class="kotak"><h2>Pilih halaman</h2><div class="daftar" id="daftarGanti"></div><button class="tombol" id="bTutup">Tutup</button></div></div>
@@ -91,6 +120,7 @@
   <div class="aksi">
     <button id="bTanya">💭 Ayo Berpikir</button>
     <button id="bTeks">📄 Teks</button>
+    <button id="bLihat">🔍 Lihat Tokoh</button>
   </div>
   <div id="tanya"></div>
   <div id="isi"></div>
@@ -208,7 +238,7 @@ if (ADA) {
   const wadah = document.createElement('div');
   wadah.innerHTML = `<a-scene id="adegan"
     mindar-image="imageTargetSrc: assets/targets/h${H}.mind; maxTrack: 1; autoStart: false; uiScanning: no; uiLoading: yes; filterMinCF: 0.0001; filterBeta: 0.001"
-    color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true"
+    color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true; antialias: true; anisotropy: 8; maxCanvasWidth: 1920; maxCanvasHeight: 1920"
     vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false"
     cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .bisa-ketuk">
     <a-assets>
@@ -223,6 +253,9 @@ if (ADA) {
   document.body.appendChild(wadah.firstElementChild);
 }
 
+// Ukuran & kemiringan tokoh AR. BESAR: tinggi tokoh relatif lebar halaman.
+// TEGAK 40°: cukup "berdiri" seperti buku pop-up, tetapi tetap menghadap kamera saat HP diarahkan ke bawah (tidak pipih).
+const BESAR = 1.1, TEGAK = 40;
 // ===== Komponen tokoh: muncul seperti buku pop-up, bergoyang, melompat saat diketuk =====
 AFRAME.registerComponent('tokoh-popup', {
   schema: { delay: {default: 0} },
@@ -230,14 +263,14 @@ AFRAME.registerComponent('tokoh-popup', {
     this.el.addEventListener('click', () => {
       const p = this.el.querySelector('.badan');
       p.setAttribute('animation__lompat', { property:'position', from:`0 ${p.dataset.h/2} 0`, to:`0 ${p.dataset.h/2 + 0.08} 0`, dur:180, dir:'alternate', loop:2, easing:'easeOutQuad' });
-      bunyi(660); sapa(TOKOH[this.el.dataset.tokoh].sapa);
+      bunyi(660); bukaLihat(+this.el.dataset.urut);
     });
   },
   muncul() {
     const el = this.el;
     el.removeAttribute('animation__naik'); el.removeAttribute('animation__besar');
     el.setAttribute('rotation', '0 0 0'); el.setAttribute('scale', '0.01 0.01 0.01');
-    el.setAttribute('animation__naik',  { property:'rotation', to:'60 0 0', dur:700, delay:this.data.delay, easing:'easeOutBack' });
+    el.setAttribute('animation__naik',  { property:'rotation', to:`${TEGAK} 0 0`, dur:700, delay:this.data.delay, easing:'easeOutBack' });
     el.setAttribute('animation__besar', { property:'scale', to:'1 1 1', dur:600, delay:this.data.delay, easing:'easeOutBack' });
     setTimeout(() => bunyi(520 + Math.random()*200), this.data.delay);
   }
@@ -249,7 +282,7 @@ const root = document.getElementById('target-root');
   const t = document.createElement('a-entity');
   t.setAttribute('mindar-image-target', `targetIndex: ${i}`);
   hal.tokoh.forEach((tk, j) => {
-    const h = tk.s * 0.75, w = h / tk.r, x = tk.x * 0.85;
+    const h = tk.s * BESAR, w = h / tk.r, x = tk.x * 0.85;
     // bayangan di atas kertas
     const bay = document.createElement('a-circle');
     bay.setAttribute('position', `${x} ${tk.y + 0.05} 0.002`);
@@ -260,7 +293,7 @@ const root = document.getElementById('target-root');
     const eng = document.createElement('a-entity');
     eng.setAttribute('position', `${x} ${tk.y + 0.05} 0.004`);
     eng.setAttribute('tokoh-popup', `delay: ${j*250}`);
-    eng.dataset.tokoh = tk.id;
+    eng.dataset.tokoh = tk.id; eng.dataset.urut = j;
     eng.classList.add('bisa-ketuk');
     const badan = document.createElement('a-plane');
     badan.classList.add('badan');
@@ -300,6 +333,34 @@ function sapa(teks) {
   clearTimeout(tSapa); tSapa = setTimeout(() => el.classList.remove('tampil'), 2800);
 }
 
+// ===== Lihat tokoh besar (dibuka dengan mengetuk tokoh AR atau tombol 🔍) =====
+let lihatI = 0;
+function bukaLihat(i) {
+  if (!ADA) return;
+  const daftar = HALAMAN[H].tokoh; lihatI = (i + daftar.length) % daftar.length;
+  const tk = daftar[lihatI], d = TOKOH[tk.id], img = document.getElementById('lihatImg');
+  img.style.animation = 'none'; img.offsetWidth; img.style.animation = '';
+  img.src = `assets/tokoh/h${tk.g}.webp`; img.alt = d.nama;
+  document.getElementById('lihatNama').textContent = d.nama;
+  document.getElementById('lihatKata').textContent = '💬 ' + d.sapa;
+  document.getElementById('lihatNo').textContent = `${lihatI+1} / ${daftar.length}`;
+  ['lihatKiri','lihatKanan'].forEach(id => document.getElementById(id).style.visibility = daftar.length > 1 ? 'visible' : 'hidden');
+  document.getElementById('lihat').classList.add('tampil');
+}
+document.getElementById('lihatTutup').onclick = () => document.getElementById('lihat').classList.remove('tampil');
+document.getElementById('lihatKiri').onclick = () => { bunyi(560); bukaLihat(lihatI - 1); };
+document.getElementById('lihatKanan').onclick = () => { bunyi(620); bukaLihat(lihatI + 1); };
+document.getElementById('bLihat').onclick = () => { bunyi(600); bukaLihat(0); };
+// geser kiri/kanan untuk ganti tokoh
+let xAwal = null;
+document.getElementById('lihat').addEventListener('touchstart', e => xAwal = e.touches[0].clientX, {passive:true});
+document.getElementById('lihat').addEventListener('touchend', e => {
+  if (xAwal === null) return; const dx = e.changedTouches[0].clientX - xAwal; xAwal = null;
+  if (Math.abs(dx) > 50) bukaLihat(lihatI + (dx < 0 ? 1 : -1));
+});
+// kartu bisa diringkas agar tidak menutupi halaman
+document.getElementById('judul').onclick = () => document.getElementById('kartu').classList.toggle('ringkas');
+
 // ===== Kartu cerita =====
 let aktif = -1;
 function tampilkan(i) {
@@ -311,7 +372,9 @@ function tampilkan(i) {
   document.getElementById('isi').textContent = h.teks;
   document.getElementById('tanya').textContent = '💭 ' + h.tanya;
   ['isi','tanya'].forEach(id => document.getElementById(id).style.display = 'none');
-  document.getElementById('kartu').classList.add('tampil');
+  const k = document.getElementById('kartu');
+  if (matchMedia('(orientation:portrait)').matches) k.classList.add('ringkas'); // di HP tegak, kartu ringkas agar halaman tetap terlihat
+  k.classList.add('tampil');
 }
 document.getElementById('bTanya').onclick = () => {
   if (aktif < 0) return;
@@ -321,6 +384,7 @@ document.getElementById('bTeks').onclick = () => {
   const el = document.getElementById('isi'); el.style.display = el.style.display === 'block' ? 'none' : 'block';
 };
 
+if (ADA) HALAMAN[H].tokoh.forEach(tk => { const i = new Image(); i.src = `assets/tokoh/h${tk.g}.webp`; });
 // ===== Mulai =====
 function mulai() {
   if (!ADA) return;
