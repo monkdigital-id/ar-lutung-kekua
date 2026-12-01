@@ -103,73 +103,75 @@ const TOKOH = {
   kekua:  { img:'#img-kekua',  rasio:530/600, nama:'I Kekua',  sapa:'Halo! Aku I Kekua, si kura-kura.' },
   lutung: { img:'#img-lutung', rasio:600/482, nama:'I Lutung', sapa:'Hai! Aku I Lutung, si monyet.' },
   jalak:  { img:'#img-jalak',  rasio:600/556, nama:'Ni Jalak', sapa:'Halo! Aku Ni Jalak, burung jalak Bali.' },
+  duo:    { nama:'I Lutung & I Kekua', sapa:'Kami I Lutung dan I Kekua, dua sahabat!' },
   kakek:  { img:'#img-kakek',  rasio:600/438, nama:'I Kaki Perodong', sapa:'Salam, anak-anak. Aku I Kaki Perodong, pemilik kebun pisang.' }
 };
 
+// g: gambar tokoh khusus halaman itu (assets/tokoh/h{g}.webp) dengan ekspresi sesuai cerita, r: tinggi/lebar
 // x: posisi kiri-kanan di halaman (-0.5 s.d. 0.5), y: atas-bawah, s: tinggi tokoh
 const HALAMAN = {
   3: { judul:'Halaman 3 · Dua Sahabat',
-    tokoh:[{id:'kekua',x:-0.17,y:-0.12,s:0.30},{id:'lutung',x:0.18,y:-0.10,s:0.32}],
+    tokoh:[{id:'kekua',g:'3-kekua',r:0.607,x:-0.17,y:-0.12,s:0.3},{id:'lutung',g:'3-lutung',r:1.166,x:0.18,y:-0.1,s:0.32}],
     teks:'Pada suatu hari, di sebuah desa di Pulau Bali, hiduplah seekor kura-kura bernama I Kekua. Ia bersahabat baik dengan seekor monyet bernama I Lutung. Meskipun berbeda, keduanya senang bermain, bercanda, dan menghabiskan waktu bersama di tepi sungai.',
     tanya:'Siapa sahabat baikmu? Apa yang senang kalian lakukan bersama?' },
   4: { judul:'Halaman 4 · Musim Hujan',
-    tokoh:[{id:'kekua',x:-0.14,y:-0.12,s:0.34}],
+    tokoh:[{id:'kekua',g:'4-kekua',r:1.112,x:-0.14,y:-0.12,s:0.34}],
     teks:'Musim hujan pun tiba. Langit kelabu hampir setiap hari. Hujan deras membuat sungai meluap. Daun muda di sekitar tepian sungai yang biasa dimakan I Kekua sulit ditemukan.\nPerut I Kekua berbunyi, kruuuk... kruuuk...\n“Aduh, aku lapar sekali,” kata I Kekua pelan.',
     tanya:'Pernahkah kamu merasa sangat lapar? Apa yang kamu rasakan?' },
   5: { judul:'Halaman 5 · Kupu-kupu dan Bunga',
-    tokoh:[{id:'kekua',x:0,y:-0.12,s:0.34}],
+    tokoh:[{id:'kekua',g:'5-kekua',r:0.885,x:0,y:-0.12,s:0.34}],
     teks:'I Kekua berteduh saat hujan deras. Ketika hujan mereda, ia melihat kupu-kupu hinggap pada bunga sepatu yang basah.\nKupu-kupu mengisap nektar bunga. Serbuk sari yang menempel pada tubuhnya akan terbawa ke bunga lain.\n“Kupu-kupu mendapat makanan, sedangkan bunga terbantu dalam penyerbukan. Keduanya sama-sama diuntungkan!” kata I Kekua kagum.\nHubungan yang saling menguntungkan ini disebut simbiosis mutualisme.',
     tanya:'Seperti kupu-kupu dan bunga, bagaimana kamu dan temanmu bisa saling membantu?' },
   6: { judul:'Halaman 6 · Ayo Saling Membantu',
-    tokoh:[{id:'lutung',x:-0.16,y:-0.1,s:0.32},{id:'kekua',x:0.17,y:-0.13,s:0.28}],
+    tokoh:[{id:'lutung',g:'6-lutung',r:0.645,x:-0.16,y:-0.1,s:0.3},{id:'kekua',g:'6-kekua',r:0.841,x:0.17,y:-0.13,s:0.3}],
     teks:'Saat hujan reda, I Lutung melihat I Kekua duduk murung.\n“Kekua, kamu tampak sedih. Ada apa?” tanyanya.\n“Aku lapar. Daun muda sulit ditemukan,” jawab I Kekua.\n“Aku tahu kebun pisang I Kaki Perodong di seberang sungai! Aku tak bisa berenang, tetapi kita bisa pergi bersama. Pisangnya kita bagi dua!”\nI Kekua tersenyum. “Ayo, kita saling membantu!”',
     tanya:'Bagaimana I Lutung tahu I Kekua sedang sedih?' },
   7: { judul:'Halaman 7 · Menyeberangi Sungai',
-    tokoh:[{id:'kekua',x:-0.12,y:-0.14,s:0.28},{id:'lutung',x:0.16,y:-0.1,s:0.3}],
+    tokoh:[{id:'duo',g:'7-pair',r:0.671,x:0,y:-0.14,s:0.38}],
     teks:'“Ayo cepat menyeberang!” seru I Lutung.\n“Tunggu, arusnya deras. Kita cari bagian yang lebih tenang,” usul I Kekua.\n“Baik, aku setuju denganmu,” jawab I Lutung.\nMereka mencari tempat aman. I Lutung naik ke punggung I Kekua dan berpegangan erat. Dengan bekerja sama, mereka tiba di seberang.',
     tanya:'Saat bekerja dalam kelompok, apa yang dapat kamu lakukan agar semua teman saling membantu dan mencapai tujuan bersama?' },
   8: { judul:'Halaman 8 · Bertemu Ni Jalak',
-    tokoh:[{id:'kekua',x:-0.24,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.30},{id:'lutung',x:0.26,y:-0.12,s:0.28}],
+    tokoh:[{id:'kekua',g:'8-kekua',r:0.842,x:-0.24,y:-0.14,s:0.26},{id:'jalak',g:'8-jalak',r:1.078,x:0.02,y:-0.06,s:0.3},{id:'lutung',g:'8-lutung',r:1.242,x:0.26,y:-0.12,s:0.28}],
     teks:'Setelah menyeberangi sungai, I Kekua dan I Lutung beristirahat di bawah pohon rindang.\nDi pohon rindang itu tinggal Ni Jalak, seekor burung jalak Bali yang cerdas dan bijaksana. Ia senang berbagi pengetahuan dan membantu hewan-hewan di sekitar sungai.\n“Halo! Aku Ni Jalak. Kalian mau ke mana?” sapanya ramah.\n“Kami hendak ke kebun pisang,” jawab I Kekua.',
     tanya:'Bagaimana cara Ni Jalak menyapa teman barunya? Bagaimana caramu menyapa teman baru?' },
   '8b': { judul:'Halaman 9 · Anggrek di Pohon',
-    tokoh:[{id:'kekua',x:-0.2,y:-0.14,s:0.26},{id:'jalak',x:0.2,y:-0.06,s:0.30}],
+    tokoh:[{id:'kekua',g:'8b-kekua',r:1.109,x:-0.24,y:-0.14,s:0.27},{id:'jalak',g:'8b-jalak',r:1.145,x:0.02,y:-0.06,s:0.3},{id:'lutung',g:'8b-lutung',r:1.153,x:0.26,y:-0.12,s:0.28}],
     teks:'Saat berbincang, I Kekua melihat anggrek menempel pada batang pohon.\n“Kenapa ada bunga anggrek tumbuh menempel di pohon? Apakah anggrek itu mengganggu pohon?” tanyanya penasaran.\n“Tidak, Kekua. Anggrek mendapat tempat hidup, sedangkan pohon tidak dirugikan,” jelas Ni Jalak.\nHubungan ini disebut simbiosis komensalisme.',
     tanya:'Apa itu simbiosis komensalisme? Sebutkan contohnya!' },
   9: { judul:'Halaman 10 · Minta Izin Dulu',
-    tokoh:[{id:'kekua',x:-0.24,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.30},{id:'lutung',x:0.26,y:-0.12,s:0.28}],
+    tokoh:[{id:'kekua',g:'9-kekua',r:0.994,x:-0.24,y:-0.14,s:0.27},{id:'jalak',g:'9-jalak',r:1.043,x:0.02,y:-0.06,s:0.3},{id:'lutung',g:'9-lutung',r:1.401,x:0.26,y:-0.12,s:0.3}],
     teks:'Setelah cukup beristirahat, I Lutung mulai tidak sabar.\n“Ayo, Kekua! Perutku sudah keroncongan!” serunya sambil memegang perut.\nNi Jalak tertawa kecil. “Kalian mau ke kebun I Kaki Perodong? Aku tahu jalannya!”\n“Wah, maukah kamu mengantar kami?” tanya I Kekua.\n“Tentu! Tetapi ingat, kebun itu milik I Kaki Perodong. Kita harus minta izin dulu sebelum mengambil pisangnya,” kata Ni Jalak.\n“Setuju!” jawab I Kekua dan I Lutung bersamaan.\nMereka pun pergi bersama menyusuri jalan setapak menuju kebun pisang I Kaki Perodong.',
     tanya:'Mengapa kita harus minta izin sebelum mengambil milik orang lain?' },
   10: { judul:'Halaman 11 · Di Kebun Pisang',
-    tokoh:[{id:'kekua',x:-0.14,y:-0.14,s:0.28},{id:'lutung',x:0.16,y:-0.08,s:0.32}],
+    tokoh:[{id:'kekua',g:'10-kekua',r:1.082,x:-0.14,y:-0.14,s:0.3},{id:'lutung',g:'10-lutung',r:1.107,x:0.16,y:-0.08,s:0.32}],
     teks:'Sampai di kebun, I Lutung lupa meminta izin dan langsung memanjat.\nIa memakan pisang yang matang satu per satu. Nyam... nyam...\n“Lutung, mana bagianku?” tanya I Kekua.\nTetapi I Lutung hanya melempar kulit pisang.\nPluk! Kulit pisang jatuh di depan I Kekua.',
     tanya:'Apakah sikap I Lutung sudah benar? Mengapa?' },
   11: { judul:'Halaman 12 · I Kekua Sedih',
-    tokoh:[{id:'kekua',x:-0.16,y:-0.14,s:0.28},{id:'lutung',x:0.2,y:-0.08,s:0.32}],
+    tokoh:[{id:'kekua',g:'11-kekua',r:0.59,x:-0.16,y:-0.14,s:0.24},{id:'lutung',g:'11-lutung',r:1.112,x:0.2,y:-0.08,s:0.32}],
     teks:'I Kekua menunduk. Matanya berkaca-kaca.\n“Aku sudah membawamu menyeberangi sungai yang deras. Kamu berjanji membagi pisang, tetapi aku tidak mendapat bagian,” katanya lirih.\nI Lutung malah tertawa. I Kekua merasa sedih dan kecewa.',
     tanya:'Apa yang dirasakan I Kekua? Mengapa ia merasa begitu?' },
   12: { judul:'Halaman 13 · Pemilik Kebun Datang',
-    tokoh:[{id:'kekua',x:-0.27,y:-0.14,s:0.26},{id:'lutung',x:-0.02,y:-0.12,s:0.26},{id:'kakek',x:0.25,y:-0.08,s:0.36}],
+    tokoh:[{id:'kekua',g:'12-kekua',r:0.724,x:-0.3,y:-0.14,s:0.2},{id:'lutung',g:'12-lutung',r:0.708,x:-0.08,y:-0.12,s:0.2},{id:'kakek',g:'12-kakek',r:1.531,x:0.14,y:-0.08,s:0.34},{id:'jalak',g:'12-jalak',r:1.062,x:0.33,y:-0.06,s:0.22}],
     teks:'Tiba-tiba datang I Kaki Perodong, pemilik kebun, membawa keranjang.\n“Siapa yang memakan pisangku tanpa izin?” serunya.\nI Lutung terkejut dan buru-buru turun, tetapi kakinya tergelincir.\nGedebuk! I Lutung jatuh dan kakinya terkilir.',
     tanya:'Apa akibatnya jika kita mengambil milik orang lain tanpa izin?' },
   13: { judul:'Halaman 14 · Saling Menolong',
-    tokoh:[{id:'kekua',x:-0.27,y:-0.14,s:0.26},{id:'lutung',x:-0.02,y:-0.12,s:0.26},{id:'kakek',x:0.25,y:-0.08,s:0.36}],
+    tokoh:[{id:'kekua',g:'13-kekua',r:0.891,x:-0.3,y:-0.14,s:0.24},{id:'lutung',g:'13-lutung',r:1.403,x:-0.1,y:-0.12,s:0.26},{id:'kakek',g:'13-kakek',r:1.37,x:0.12,y:-0.08,s:0.3},{id:'jalak',g:'13-jalak',r:1.214,x:0.32,y:-0.06,s:0.24}],
     teks:'I Lutung meringis dan gemetar menahan sakit.\n“Kakimu sakit sekali, ya?” tanya I Kekua khawatir. I Lutung mengangguk.\nWalau masih kecewa, I Kekua mendekat. “Jangan takut. Aku menemanimu.”\nI Lutung menunduk. “Kakek, aku memakan pisangmu tanpa izin. Maafkan aku,” katanya.\n“Kakek, tolong bantu sahabatku!” pinta I Kekua.\nI Kaki Perodong segera menolong I Lutung.',
     tanya:'Mengapa I Kekua tetap mau menolong?' },
   14: { judul:'Halaman 15 · Benalu di Pohon',
-    tokoh:[{id:'kekua',x:-0.22,y:-0.14,s:0.26},{id:'jalak',x:0.02,y:-0.06,s:0.28},{id:'lutung',x:0.25,y:-0.12,s:0.28}],
+    tokoh:[{id:'kekua',g:'14-kekua',r:0.673,x:-0.24,y:-0.14,s:0.22},{id:'jalak',g:'14-jalak',r:0.672,x:0.02,y:-0.04,s:0.22},{id:'lutung',g:'14-lutung',r:1.323,x:0.26,y:-0.12,s:0.3}],
     teks:'Tiba-tiba, Ni Jalak melihat dahan pohon yang mulai layu.\n“Lihat! Ada benalu yang menempel pada pohon itu!” serunya.\n“Benalu mengambil air dan zat hara dari pohon. Benalu diuntungkan, tetapi pohonnya dirugikan. Inilah simbiosis parasitisme,” jelas Ni Jalak.\n“Wah, kasihan pohonnya!” kata I Kekua.\nNi Jalak mengangguk. “Begitu juga dalam persahabatan. Jangan sampai kita mencari keuntungan sendiri hingga merugikan teman.”\nI Lutung terdiam. Ia teringat perbuatannya kepada I Kekua.',
     tanya:'Apa tindakan I Lutung untuk memperbaiki kesalahannya?' },
   15: { judul:'Halaman 16 · Saling Memaafkan',
-    tokoh:[{id:'lutung',x:-0.08,y:-0.1,s:0.3},{id:'kekua',x:0.12,y:-0.14,s:0.27}],
+    tokoh:[{id:'duo',g:'15-pair',r:0.901,x:-0.18,y:-0.12,s:0.32},{id:'kakek',g:'15-kakek',r:2.653,x:0.12,y:-0.08,s:0.36},{id:'jalak',g:'15-jalak',r:1.931,x:0.3,y:-0.06,s:0.26}],
     teks:'I Lutung menatap sahabatnya dan ingin mendengar perasaannya.\n“Kekua, apa yang kamu rasakan tadi?” tanya I Lutung lembut. Ia mendengarkan tanpa menyela.\n“Aku sedih karena kamu melupakan janji kita,” jawab I Kekua.\n“Sekarang aku mengerti. Kamu kecewa karena aku tidak berbagi. Maafkan aku,” kata I Lutung.\n“Aku memaafkanmu. Mari kita saling menjaga kepercayaan,” jawab I Kekua.\nMereka pun berpelukan.',
     tanya:'Bagaimana I Lutung menunjukkan bahwa ia sungguh menyesal?' },
   16: { judul:'Halaman 17 · Bekerja Sama di Kebun',
-    tokoh:[{id:'kakek',x:-0.3,y:-0.1,s:0.3},{id:'kekua',x:-0.1,y:-0.14,s:0.24},{id:'lutung',x:0.1,y:-0.12,s:0.25},{id:'jalak',x:0.3,y:-0.08,s:0.24}],
+    tokoh:[{id:'kakek',g:'16-kakek',r:1.972,x:-0.3,y:-0.1,s:0.32},{id:'kekua',g:'16-x2',r:0.619,x:-0.1,y:-0.14,s:0.2},{id:'lutung',g:'16-x1',r:0.935,x:0.1,y:-0.12,s:0.26},{id:'jalak',g:'16-jalak',r:0.951,x:0.3,y:-0.08,s:0.24}],
     teks:'“Maukah kalian membantu merawat kebun?” tanya I Kaki Perodong.\n“Aku bisa memanjat dan membersihkan benalu!” kata I Lutung.\n“Aku mengumpulkan benalu yang jatuh,” sahut I Kekua.\n“Aku menunjukkan dahan yang masih terkena benalu!” tambah Ni Jalak.\nMereka bekerja sesuai kemampuan masing-masing.\n“Hebat! Peran kalian berbeda, tetapi semuanya berguna bagi kebun dan sesama,” puji I Kaki Perodong. Ia menghadiahkan pisang matang kepada mereka.',
     tanya:'Apa kemampuan yang bisa kamu gunakan untuk membantu teman?' },
   17: { judul:'Halaman 18 · Berbagi dengan Adil',
-    tokoh:[{id:'kekua',x:-0.25,y:-0.14,s:0.25},{id:'lutung',x:0,y:-0.12,s:0.27},{id:'jalak',x:0.25,y:-0.08,s:0.27}],
+    tokoh:[{id:'kekua',g:'17-kekua',r:0.611,x:-0.25,y:-0.14,s:0.2},{id:'lutung',g:'17-lutung',r:1.127,x:0,y:-0.12,s:0.28},{id:'jalak',g:'17-jalak',r:0.883,x:0.25,y:-0.08,s:0.26}],
     teks:'Kali ini I Lutung membagi pisang dengan adil.\n“Satu untukmu, satu untukku,” katanya. Ia juga memberikan satu pisang kepada Ni Jalak.\nArus sungai semakin tenang. I Kekua kembali membawa I Lutung pulang menyeberangi sungai.\nKini mereka saling menolong dan menghargai, seperti sahabat yang menjaga janji.',
     tanya:'Bagaimana caramu berbagi dengan adil?' }
 };
@@ -247,7 +249,7 @@ const root = document.getElementById('target-root');
   const t = document.createElement('a-entity');
   t.setAttribute('mindar-image-target', `targetIndex: ${i}`);
   hal.tokoh.forEach((tk, j) => {
-    const d = TOKOH[tk.id], h = tk.s * 0.75, w = h / d.rasio, x = tk.x * 0.85;
+    const h = tk.s * 0.75, w = h / tk.r, x = tk.x * 0.85;
     // bayangan di atas kertas
     const bay = document.createElement('a-circle');
     bay.setAttribute('position', `${x} ${tk.y + 0.05} 0.002`);
@@ -263,7 +265,7 @@ const root = document.getElementById('target-root');
     const badan = document.createElement('a-plane');
     badan.classList.add('badan');
     badan.dataset.h = h;
-    badan.setAttribute('src', d.img); badan.setAttribute('width', w); badan.setAttribute('height', h);
+    badan.setAttribute('src', `assets/tokoh/h${tk.g}.webp`); badan.setAttribute('width', w); badan.setAttribute('height', h);
     badan.setAttribute('position', `0 ${h/2} 0`);
     badan.setAttribute('material', 'transparent:true; alphaTest:0.4; side:double; shader:flat');
     badan.setAttribute('animation__goyang', { property:'rotation', from:'0 0 -3', to:'0 0 3', dur:1400 + j*200, dir:'alternate', loop:true, easing:'easeInOutSine' });
